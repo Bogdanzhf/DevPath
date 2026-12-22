@@ -5,6 +5,7 @@ import builtins
 import importlib
 import inspect
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -22,6 +23,12 @@ MODULES = {
     'datetime': 'stdlib', 'zoneinfo': 'stdlib', 'time': 'stdlib', 're': 'stdlib', 'logging': 'stdlib',
     'warnings': 'errors', 'traceback': 'errors', 'hashlib': 'stdlib', 'hmac': 'stdlib',
     'unittest': 'stdlib', 'unittest.mock': 'stdlib',
+    'typing': 'typing', 'annotationlib': 'typing', 'types': 'runtime', 'dis': 'runtime',
+    'sys': 'runtime', 'sysconfig': 'runtime', 'gc': 'memory', 'weakref': 'memory',
+    'tracemalloc': 'memory', 'timeit': 'profiling', 'cProfile': 'profiling', 'pstats': 'profiling',
+    'threading': 'threads', 'queue': 'threads', 'multiprocessing': 'processes',
+    'multiprocessing.shared_memory': 'processes', 'concurrent.futures': 'concurrency',
+    'concurrent.interpreters': 'processes', 'asyncio': 'asyncio', 'contextvars': 'async-resilience',
 }
 TYPE_TOPICS = {str: 'strings', bytes: 'strings', bytearray: 'strings', memoryview: 'strings',
                int: 'numbers', float: 'numbers', complex: 'numbers', bool: 'numbers', range: 'control'}
@@ -35,7 +42,8 @@ CORE_PROTOCOLS = ('__iter__', '__next__', '__len__', '__getitem__', '__setitem__
 
 def signature(obj, name: str) -> str:
     try:
-        return f'{name}{inspect.signature(obj)}'
+        # Default reprs may include transient process addresses; keep the API shape stable.
+        return re.sub(r' at 0x[0-9a-fA-F]+', '', f'{name}{inspect.signature(obj)}')
     except (TypeError, ValueError):
         return ''
 

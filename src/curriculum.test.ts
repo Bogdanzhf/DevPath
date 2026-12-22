@@ -4,6 +4,8 @@ import { exercises } from './tasks';
 import { answerMatches, emptyProgress, validateProgress } from './progress';
 import { coreDetails, loadCoreSections } from './content/python-core';
 import inventory from './content/python-core/api.json';
+import { advancedDetails } from './content/advanced-python';
+import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
   it('содержит уникальные темы, совместимые ссылки и ациклические зависимости', () => {
@@ -49,6 +51,18 @@ describe('учебная карта', () => {
     }
     expect(inventory.some(r=>r.name==='str.split')).toBe(true);
     expect(inventory.some(r=>r.name==='collections.deque.append')).toBe(true);
+    expect(inventory.some(r=>r.name==='asyncio.TaskGroup.create_task')).toBe(true);
+    expect(inventory.some(r=>r.name==='concurrent.futures.ProcessPoolExecutor.submit')).toBe(true);
+  });
+  it('в Advanced Python каждая тема имеет подробные разделы, теоретическую проверку и практику',()=>{
+    for (const topic of topics.filter(t=>t.area==='advanced')) {
+      const detail=advancedDetails[topic.id];
+      expect(detail.sections.length).toBeGreaterThanOrEqual(5);
+      expect(detail.sections.every(s=>s.title.trim()&&s.markdown.trim())).toBe(true);
+      expect(detail.questions.length).toBeGreaterThanOrEqual(4);
+      expect(detail.sources.length).toBeGreaterThanOrEqual(2);
+      expect(exercises.filter(e=>e.topic===topic.id).length).toBeGreaterThanOrEqual(2);
+    }
   });
 });
 
@@ -67,5 +81,20 @@ describe('прогресс и математический ввод', () => {
     expect(answerMatches('−3', '-3')).toBe(true);
     expect(answerMatches(' ', '0')).toBe(false);
     expect(answerMatches('1/0', '0')).toBe(false);
+  });
+});
+
+describe('локальный исполнитель',()=>{
+  it('привязывает отчёт к конкретной задаче, тестам и версии решения',()=>{
+    const task=exercises.find(e=>e.id==='ap-process-squares')!;
+    const report={schema:1,task:task.id,fingerprint:taskFingerprint(task,task.solution),passed:true};
+    expect(validateLocalTaskReport(report,task,task.solution)).toBe(true);
+    expect(validateLocalTaskReport(report,task,task.starter)).toBe(false);
+    expect(validateLocalTaskReport(report,{...task,tests:task.tests+'\nassert False'},task.solution)).toBe(false);
+    expect(validateLocalTaskReport({...report,passed:false},task,task.solution)).toBe(false);
+    expect(validateLocalTaskReport({...report,task:'other'},task,task.solution)).toBe(false);
+    const script=createLocalTaskScript(task,task.solution);
+    expect(script.indexOf('def square')).toBeLessThan(script.indexOf("if __name__ == '__main__':"));
+    expect(script).toContain(`${task.id}-result.json`);
   });
 });

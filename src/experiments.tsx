@@ -3,7 +3,24 @@ import { useState } from 'react';
 export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'optimization') return <GradientExperiment/>;
   if (topic === 'probability') return <BayesExperiment/>;
+  if (topic === 'concurrency' || topic === 'async-resilience') return <ConcurrencyExperiment/>;
   return null;
+}
+
+function ConcurrencyExperiment() {
+  const [workers,setWorkers]=useState(3);
+  const [size,setSize]=useState(8);
+  const durations=Array.from({length:size},(_,i)=>[3,1,4,2,2,3][i%6]);
+  const serial=durations.reduce((sum,d)=>sum+d,0);
+  const slots=Array.from({length:workers},()=>0);
+  const jobs=durations.map((duration,id)=>{
+    const worker=slots.indexOf(Math.min(...slots));
+    const start=slots[worker];slots[worker]+=duration;
+    return {duration,id,worker,start};
+  });
+  const concurrent=Math.max(...slots);
+  const width=serial || 1;
+  return <section className="experiment concurrency-experiment"><h3>Как лимит влияет на очередь задач</h3><p>Модель независимых I/O-запросов с заданным временем ожидания. Каждый слот принимает следующий запрос после освобождения; реальная нагрузка также включает overhead и ограничения внешних сервисов.</p><div className="experiment-controls"><label>Количество запросов <b>{size}</b><input type="range" min="2" max="12" value={size} onChange={e=>setSize(Number(e.target.value))}/></label><label>Совместных запросов <b>{workers}</b><input type="range" min="1" max="6" value={workers} onChange={e=>setWorkers(Number(e.target.value))}/></label></div><div className="timeline"><div className="timeline-row"><span>Последовательно</span><div className="timeline-track">{durations.map((duration,i)=><div key={i} className="timeline-job" title={`Запрос ${i+1}: ${duration} мс`} style={{left:`${durations.slice(0,i).reduce((s,d)=>s+d,0)/width*100}%`,width:`${duration/width*100}%`}}>{i+1}</div>)}</div></div>{slots.map((_,worker)=><div className="timeline-row" key={worker}><span>Слот {worker+1}</span><div className="timeline-track">{jobs.filter(job=>job.worker===worker).map(job=><div key={job.id} className="timeline-job concurrent" title={`Запрос ${job.id+1}: ${job.duration} мс`} style={{left:`${job.start/width*100}%`,width:`${job.duration/width*100}%`}}>{job.id+1}</div>)}</div></div>)}</div><div className="experiment-result"><span>Последовательно <b>{serial} мс</b></span><span>С лимитом {workers} <b>{concurrent} мс</b></span><span>Теоретическое ускорение <b>{(serial/concurrent).toFixed(2)}×</b></span></div></section>;
 }
 
 function GradientExperiment() {

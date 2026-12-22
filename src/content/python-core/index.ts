@@ -10,13 +10,13 @@ import modules from './modules.md?raw';
 import stdlib from './stdlib.md?raw';
 
 export type LessonSection = { title: string; markdown: string };
-type Detail = { sections: LessonSection[]; provenance?: string; objectives: string[]; sources: { label:string; href:string }[]; questions: Question[] };
+export type Detail = { sections: LessonSection[]; provenance?: string; version?: string; objectives: string[]; sources: { label:string; href:string }[]; questions: Question[] };
 
 const q = (prompt: string, options: string[], answer: string, explanation: string): Question => ({ prompt, options, answer, explanation });
 const numeric = (prompt: string, answer: string, explanation: string): Question => ({ prompt, answer, explanation, math: true });
 const doc = (path: string) => `https://docs.python.org/3.14/${path}`;
 
-function parseSections(markdown: string): LessonSection[] {
+export function parseSections(markdown: string): LessonSection[] {
   return markdown.trim().split(/^## /m).filter(Boolean).map(block => {
     const newline = block.indexOf('\n');
     return { title: block.slice(0, newline).trim(), markdown: block.slice(newline + 1).trim() };
@@ -56,13 +56,3 @@ export const coreDetails: Record<string, Detail> = {
   stdlib: detail('stdlib', stdlib, ['Ориентироваться в стандартной библиотеке','Использовать itertools, functools, math, statistics, datetime и re','Подбирать средства диагностики, тестирования и криптографии'], [{label:'Индекс стандартной библиотеки',href:doc('library/index.html')},{label:'itertools',href:doc('library/itertools.html')},{label:'functools',href:doc('library/functools.html')},{label:'datetime',href:doc('library/datetime.html')},{label:'re',href:doc('library/re.html')},{label:'logging',href:doc('library/logging.html')}], [q('Что группирует itertools.groupby?', ['Последовательные равные ключи','Все равные ключи независимо от позиции','Случайные ключи'],'Последовательные равные ключи','Для глобальной группировки требуется предварительная сортировка или другая структура.'),q('Какой генератор нужен для секретного токена?', ['random.Random(42)','secrets','statistics'],'secrets','random предназначен для моделирования, secrets — для безопасности.'),q('Какой часовой механизм подходит для измерения длительности?', ['time.perf_counter','datetime.now() всегда','date.today'],'time.perf_counter','Монотонный performance counter подходит для интервалов.'),q('Как проверить, что шаблон покрывает целую строку?', ['re.search','re.fullmatch','re.findall'],'re.fullmatch','fullmatch требует полного совпадения.'),q('Какой метод logging добавляет traceback в except?', ['logger.exception','logger.debug всегда','print'],'logger.exception','Логирует исключение с exc_info.')]),
 };
 
-export function enrichCoreLessons(base: Lesson[]): Lesson[] {
-  const result = base.map(item => {
-    const core = coreDetails[item.id];
-    return core ? { ...item, questions: [...item.questions, ...core.questions] } : item;
-  });
-  for (const [id, core] of Object.entries(coreDetails)) {
-    if (!result.some(item => item.id === id)) result.push({ id, theory: '', source: core.sources[0].href, questions: core.questions });
-  }
-  return result;
-}

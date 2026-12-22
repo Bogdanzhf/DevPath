@@ -1,0 +1,23 @@
+import type { Lesson } from '../curriculum';
+import { coreDetails, loadCoreSections, type Detail, type LessonSection } from './python-core';
+import { advancedDetails } from './advanced-python';
+
+export type { LessonSection };
+export const lessonDetails: Record<string, Detail> = { ...coreDetails, ...advancedDetails };
+
+export async function loadLessonSections(id: string): Promise<LessonSection[]> {
+  return id in coreDetails ? loadCoreSections(id) : lessonDetails[id].sections;
+}
+
+export function enrichLessons(base: Lesson[]): Lesson[] {
+  const result = base.map(item => {
+    const detail = lessonDetails[item.id];
+    return detail ? { ...item, questions: [...item.questions, ...detail.questions] } : item;
+  });
+  for (const [id, detail] of Object.entries(lessonDetails)) {
+    if (!result.some(item => item.id === id)) {
+      result.push({ id, theory: '', source: detail.sources[0].href, questions: detail.questions });
+    }
+  }
+  return result;
+}

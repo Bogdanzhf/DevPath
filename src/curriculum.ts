@@ -1,4 +1,4 @@
-import { enrichCoreLessons } from './content/python-core';
+import { enrichLessons } from './content/lesson-details';
 
 export type Topic = { id: string; title: string; description: string; area: string; prerequisites: string[]; minutes: number; priority: boolean };
 export const areas = [
@@ -33,11 +33,20 @@ export const topics: Topic[] = [
   topic('python','oop-model','Продвинутая объектная модель','Магические методы, дескрипторы, метаклассы, dataclass, enum.',['oop'],false,180),
   topic('python','oop-design','Проектирование на Python','SOLID, интерфейсы, доменная модель и композиция.',['oop','oop-model'],false,150),
   topic('python','stdlib','Стандартная библиотека','itertools, functools, math, statistics, datetime, re, logging и testing.',['collections-module','functions','files','modules'],false,150),
-  topic('advanced','iterators','Итераторы и генераторы','Протоколы итерации, yield, ленивые вычисления.',['functions','collections'],true),
-  topic('advanced','typing','Типизация и протоколы','Generics, Protocol, variance, mypy, pyright.',['oop']),
-  topic('advanced','runtime','Модель выполнения CPython','Байткод, GC, память, GIL, free-threaded Python.',['objects','oop']),
-  topic('advanced','concurrency','Конкурентность и параллелизм','Потоки, процессы, event loop, asyncio и отмена.',['iterators','errors']),
-  topic('advanced','python315','Python 3.15','Новые возможности и совместимость, сравнение с 3.14.',['collections','functions']),
+  topic('advanced','iterators','Итераторы и ленивые вычисления','Протоколы iterable/iterator, itertools, потоковые конвейеры.',['functions','collections'],true,120),
+  topic('advanced','generators','Генераторы и управление исполнением','yield, yield from, send, throw, close, генераторные выражения.',['iterators','errors'],true,120),
+  topic('advanced','advanced-functional','Функциональные приёмы и декораторы','Композиция функций, functools, кеширование, wrappers, inspect.',['functions','generators'],true,110),
+  topic('advanced','typing','Статическая типизация Python','Аннотации, unions, narrowings, TypedDict, overload, анализаторы.',['oop'],true,140),
+  topic('advanced','generics','Generics, Protocol и типобезопасный API','TypeVar, generic syntax, ParamSpec, variance, Protocol, Self.',['typing','oop-model'],true,150),
+  topic('advanced','runtime','Модель выполнения CPython','Компиляция, байткод, frames, специализация, GIL и free-threading.',['objects','oop-model'],true,130),
+  topic('advanced','memory','Управление памятью и ресурсами','Ссылки, GC, циклы, weakref, аллокаторы, tracemalloc.',['runtime','errors'],true,120),
+  topic('advanced','profiling','Профилирование и оптимизация','timeit, perf_counter, cProfile, pstats, память, бенчмарки.',['runtime','memory','iterators'],true,120),
+  topic('advanced','concurrency','Конкурентность и параллелизм','Модели исполнения, GIL, I/O-bound, CPU-bound, race conditions.',['iterators','errors','runtime'],true,100),
+  topic('advanced','threads','Потоки и синхронизация','threading, Lock, RLock, Event, Condition, Queue, ThreadPoolExecutor.',['concurrency'],true,150),
+  topic('advanced','processes','Процессы и executors','multiprocessing, IPC, ProcessPoolExecutor, InterpreterPoolExecutor, spawn.',['concurrency','modules'],true,140),
+  topic('advanced','asyncio','Асинхронность и event loop','Coroutine, Task, Future, asyncio.run, gather, TaskGroup, I/O.',['concurrency','generators'],true,150),
+  topic('advanced','async-resilience','Надёжная асинхронность','Отмена, таймауты, Semaphore, Queue, backpressure, retry, contextvars.',['asyncio'],true,150),
+  topic('advanced','python315','Python 3.15','Новые возможности и совместимость, сравнение с 3.14.',['collections','functions','runtime'],false,100),
   topic('algorithms','complexity','Сложность и структуры данных','Big O, хеш-таблицы, стеки, очереди.',['collections'],true),
   topic('algorithms','patterns','Паттерны алгоритмических задач','Два указателя, окно, prefix sums, binary search.',['complexity'],true),
   topic('algorithms','graphs','Деревья и графы','BFS, DFS, топологическая сортировка, кратчайшие пути.',['complexity']),
@@ -85,7 +94,7 @@ export const topics: Topic[] = [
 ];
 
 export const bootcampStages = [
-  { title: 'Разминка и Python', description: 'Повтори ключевые механизмы языка и реши задачи', ids: ['syntax','objects','numbers','strings','collections','control','functions','collections-module','errors','iterators','oop','complexity','patterns'] },
+  { title: 'Разминка и Python', description: 'Повтори ключевые механизмы языка, генераторы, типизацию и реши задачи', ids: ['syntax','objects','numbers','strings','collections','control','functions','collections-module','errors','iterators','generators','oop','typing','runtime','complexity','patterns'] },
   { title: 'Математический фундамент', description: '5 занятий · формулы, расчёты и интуиция', ids: ['algebra','linear','calculus','optimization','probability','distributions','information','estimation','hypotheses'] },
   { title: 'Данные и SQL', description: '3 занятия · обработка и запросы', ids: ['numpy','pandas','eda','sql-basics','sql-joins','sql-windows'] },
   { title: 'Classic ML', description: '5 занятий · основа технического интервью', ids: ['ml-foundations','regression','classification','metrics','trees','boosting','pipeline'] },
@@ -141,6 +150,6 @@ const baseLessons: Lesson[] = [
   lesson('python315','## Новые возможности Python 3.15\nСравниваем с базовой версией 3.14 по официальному What’s New. Среди изменений 3.15 — явные lazy imports, встроенные `frozendict` и `sentinel`, UTF-8 по умолчанию, распаковки в comprehensions, стабильный ABI для free-threaded-сборок, новый пакет profiling.\n\nИзменения языка и стандартной библиотеки проверяются отдельно от совместимости PyPI-зависимостей. Примеры с синтаксисом 3.15 запускайте в окружении 3.15; браузерная среда DevPath основана на 3.14.\n\nПрактический порядок миграции: прочитать porting guide, проверить deprecated API, создать отдельное окружение, установить зависимости, выполнить тесты, проверить изменения кодировок и производительности.', 'https://docs.python.org/3.15/whatsnew/3.15.html', [q('Что проверяют перед переходом проекта на новую версию Python?', ['Только версию среды','Совместимость зависимостей и тесты','Только название репозитория'],'Совместимость зависимостей и тесты','Native-пакеты и поведение API могут различаться между версиями.')]),
 ];
 
-export const lessons = enrichCoreLessons(baseLessons);
+export const lessons = enrichLessons(baseLessons);
 export const lessonById = Object.fromEntries(lessons.map(item => [item.id, item])) as Record<string, Lesson | undefined>;
 export const topicById = Object.fromEntries(topics.map(item => [item.id, item])) as Record<string, Topic>;

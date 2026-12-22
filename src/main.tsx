@@ -9,8 +9,10 @@ import { exercises, sqlSchema, type Exercise } from './tasks';
 import { answerMatches, loadProgress, saveProgress, validateProgress, type Progress } from './progress';
 import { reference } from './reference';
 import { LearningExperiment } from './experiments';
-import { coreDetails, loadCoreSections, type LessonSection } from './content/python-core';
+import { lessonDetails, loadLessonSections, type LessonSection } from './content/lesson-details';
 import { coreLabGuides } from './content/python-core/exercises';
+import { advancedLabGuides } from './content/advanced-python/exercises';
+import { createLocalTaskScript, validateLocalTaskReport } from './local-execution';
 import './styles.css';
 
 const icons = { code: Code2, layers: Layers, network: Network, server: Server, database: Database, sigma: Sigma, chart: ChartNoAxesCombined, table: Database, brain: Brain, sparkles: Sparkles, terminal: Terminal };
@@ -22,11 +24,18 @@ const add = (items: string[], id: string) => items.includes(id) ? items : [...it
 const pct = (n: number,d: number) => d ? Math.round(100*n/d) : 0;
 type UpdateProgress = (fn: (p: Progress) => Progress) => void;
 
-function MarkdownExample({ code }: { code: string }) {
+function downloadText(filename:string, text:string, contentType='text/plain;charset=utf-8') {
+  const url=URL.createObjectURL(new Blob([text],{type:contentType}));
+  const anchor=document.createElement('a');
+  anchor.href=url;anchor.download=filename;anchor.click();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function MarkdownExample({ code, native, version='3.14' }: { code: string; native?:boolean; version?:string }) {
   const [open, setOpen] = useState(false);
   return <div className="markdown-example">
-    <div className="example-bar"><span>Python</span><button className="link" onClick={() => setOpen(v => !v)}>{open ? 'Свернуть редактор' : 'Открыть в редакторе'}</button></div>
-    {open ? <CodeEditor initial={code}/> : <pre>{code}</pre>}
+    <div className="example-bar"><span>{native?`Локальный Python ${version}`:'Python'}</span>{native?<button className="link" onClick={()=>downloadText(`example-python${version.replace('.','')}.py`,code+'\n')}>Скачать .py</button>:<button className="link" onClick={() => setOpen(v => !v)}>{open ? 'Свернуть редактор' : 'Открыть в редакторе'}</button>}</div>
+    {open&&!native ? <CodeEditor initial={code}/> : <pre>{code}</pre>}
   </div>;
 }
 
@@ -37,18 +46,21 @@ function TheoryMarkdown({ markdown }: {markdown:string}) {
       if (React.isValidElement<{className?:string;children?:React.ReactNode}>(code) && code.props.className === 'language-python') {
         return <MarkdownExample code={String(code.props.children ?? '').replace(/\n$/, '')}/>;
       }
+      if (React.isValidElement<{className?:string;children?:React.ReactNode}>(code) && ['language-python-local','language-python315'].includes(code.props.className||'')) {
+        return <MarkdownExample native version={code.props.className==='language-python315'?'3.15':'3.14'} code={String(code.props.children ?? '').replace(/\n$/, '')}/>;
+      }
       return <pre>{children}</pre>;
     },
   }}>{markdown}</ReactMarkdown></div>;
 }
 
-function CoreTheory({ id, progress, update }: {id:string;progress:Progress;update:UpdateProgress}) {
-  const detail = coreDetails[id];
+function DetailedTheory({ id, progress, update }: {id:string;progress:Progress;update:UpdateProgress}) {
+  const detail = lessonDetails[id];
   const [sections, setSections] = useState<LessonSection[]>(detail.sections);
   const [loadError, setLoadError] = useState(false);
   useEffect(() => {
     let active = true;
-    loadCoreSections(id).then(loaded => { if (active) setSections(loaded); }).catch(() => { if (active) setLoadError(true); });
+    loadLessonSections(id).then(loaded => { if (active) setSections(loaded); }).catch(() => { if (active) setLoadError(true); });
     return () => { active = false; };
   }, [id]);
   const sectionKey = (index:number) => `${id}:${index}`;
@@ -77,18 +89,18 @@ function CoreTheory({ id, progress, update }: {id:string;progress:Progress;updat
     if (selected < detail.sections.length - 1) navigate(selected + 1);
   }
   return <div className="core-theory">
-    <div className="core-intro"><span className="status ready">Подробная глава · Python 3.14</span><h2>Что будет освоено</h2><ul>{detail.objectives.map(goal => <li key={goal}>{goal}</li>)}</ul><div className="core-progress"><span>{count} из {detail.sections.length} разделов прочитано</span><Meter value={pct(count, detail.sections.length)}/></div></div>
+    <div className="core-intro"><span className="status ready">Подробная глава · {detail.version || 'Python 3.14'}</span><h2>Что будет освоено</h2><ul>{detail.objectives.map(goal => <li key={goal}>{goal}</li>)}</ul><div className="core-progress"><span>{count} из {detail.sections.length} разделов прочитано</span><Meter value={pct(count, detail.sections.length)}/></div></div>
     <div className="chapter-sections"><h3>Содержание урока</h3><div className="chapter-section-grid" role="navigation" aria-label="Разделы урока">{detail.sections.map((item, index)=><button key={index} aria-current={index===selected?'step':undefined} className={`chapter-section ${index===selected?'selected':''}`} onClick={()=>navigate(index)}><span className="chapter-number">{progress.readSections.includes(sectionKey(index))?<Check size={14}/>:index+1}</span><span>{item.title}</span></button>)}</div></div>
     <section key={`${id}:${selected}`} id="core-section-content" className="core-section-content"><div className="section-heading"><h2>{section.title}</h2><span className="status">{selected+1} / {detail.sections.length}</span></div>{section.markdown?<TheoryMarkdown markdown={section.markdown}/>:<p>{loadError?'Не удалось загрузить конспект. Обнови страницу.':'Загрузка раздела…'}</p>}<div className="section-controls"><Button secondary disabled={selected===0} onClick={()=>navigate(selected-1)}><ArrowLeft size={16}/> Предыдущий раздел</Button><Button disabled={!section.markdown||(isRead&&selected===detail.sections.length-1)} onClick={finish}>{isRead?(selected===detail.sections.length-1?'Раздел прочитан':'Следующий раздел'):'Прочитано'} {selected===detail.sections.length-1?<Check size={16}/>:<ArrowRight size={16}/>}</Button></div></section>
-    <details className="lesson-sources"><summary>Источники и документация</summary>{detail.provenance&&<p>Конспект пользователя из {detail.provenance}. Кодовые ячейки перенесены как редактируемые примеры и могут использовать результаты предыдущих ячеек.</p>}<ul>{detail.sources.map(source=><li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul></details>
+    <LearningExperiment topic={id}/><details className="lesson-sources"><summary>Источники и документация</summary>{detail.provenance&&<p>Конспект пользователя из {detail.provenance}. Кодовые ячейки перенесены как редактируемые примеры и могут использовать результаты предыдущих ячеек.</p>}<ul>{detail.sources.map(source=><li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul></details>
   </div>;
 }
 function Button({ children, onClick, secondary=false, disabled=false }: {children: React.ReactNode; onClick:()=>void; secondary?:boolean; disabled?:boolean}) { return <button className={`button ${secondary?'secondary':''}`} disabled={disabled} onClick={onClick}>{children}</button>; }
 function Meter({ value }: {value:number}) { return <div className="meter" role="progressbar" aria-label="Прогресс" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><span style={{width:`${value}%`}}/></div>; }
 function PageTitle({ title, children }: {title:string;children?:React.ReactNode}) { return <header className="page-title"><h1>{title}</h1>{children&&<p>{children}</p>}</header>; }
-function Status({ topic, progress }: {topic:Topic;progress:Progress}) { return progress.studied.includes(topic.id) ? <span className="status complete"><CircleCheck size={14}/> Изучено</span> : coreDetails[topic.id] ? <span className="status ready">Подробно</span> : lessonById[topic.id] ? <span className="status ready">Доступно</span> : <span className="status planned">В программе</span>; }
+function Status({ topic, progress }: {topic:Topic;progress:Progress}) { return progress.studied.includes(topic.id) ? <span className="status complete"><CircleCheck size={14}/> Изучено</span> : lessonDetails[topic.id] ? <span className="status ready">Подробно</span> : lessonById[topic.id] ? <span className="status ready">Доступно</span> : <span className="status planned">В программе</span>; }
 function TopicRow({ topic, progress }: {topic:Topic;progress:Progress}) {
-  const detail = coreDetails[topic.id];
+  const detail = lessonDetails[topic.id];
   const read = detail?.sections.filter((_,i)=>progress.readSections.includes(`${topic.id}:${i}`)).length ?? 0;
   return <button className="topic-row" onClick={()=>go(`lesson/${topic.id}`)}><span><strong>{topic.title}</strong><small>{topic.description}</small>{detail&&<small className="topic-detail">{read}/{detail.sections.length} разделов · {exercises.filter(e=>e.topic===topic.id).length} задач · ~{topic.minutes} мин</small>}</span><Status topic={topic} progress={progress}/><ChevronRight size={18}/></button>;
 }
@@ -105,8 +117,8 @@ function Learning({ area, progress }: {area?:string;progress:Progress}) {
     <div className="chips chapter-navigation" role="navigation" aria-label="Учебные главы"><button className={`chip ${!area?'selected':''}`} onClick={()=>go('learn')}>Все главы</button>{areas.map(a=><button key={a.id} className={`chip ${area===a.id?'selected':''}`} onClick={()=>go(`learn/${a.id}`)}>{a.title}</button>)}</div>
     {areas.filter(a=>!area||a.id===area).map(a=>{
       const chapter=topics.filter(t=>t.area===a.id);
-      const detailed=chapter.filter(t=>coreDetails[t.id]);
-      const sections=detailed.reduce((n,t)=>n+coreDetails[t.id].sections.length,0);
+      const detailed=chapter.filter(t=>lessonDetails[t.id]);
+      const sections=detailed.reduce((n,t)=>n+lessonDetails[t.id].sections.length,0);
       const tasks=exercises.filter(e=>chapter.some(t=>t.id===e.topic));
       const completed=chapter.filter(t=>progress.studied.includes(t.id)).length;
       return <section className="panel topic-section" key={a.id}>
@@ -139,7 +151,7 @@ function LessonPage({ id, progress, update }: {id:string;progress:Progress;updat
         <div className="lesson-top"><Status topic={topic} progress={progress}/><span><Timer size={15}/> ~{topic.minutes} мин</span></div>
         {lesson ? <>
           <div className="tabs lesson-tabs" role="navigation" aria-label="Режим урока"><button className={tab==='theory'?'active':''} onClick={()=>setTab('theory')}>Теория</button><button className={tab==='practice'?'active':''} onClick={()=>setTab('practice')}>Практика <span>{related.length}</span></button><button className={tab==='quiz'?'active':''} onClick={()=>setTab('quiz')}>Проверка понимания <span>{correctAnswers}/{lesson.questions.length}</span></button></div>
-          {tab==='theory' && <>{coreDetails[id] ? <CoreTheory id={id} progress={progress} update={update}/> : <><TheoryMarkdown markdown={lesson.theory}/><LearningExperiment topic={id}/><a className="source" href={lesson.source} target="_blank" rel="noreferrer">Первоисточник ↗</a>{lesson.example&&<><h2>Интерактивный пример</h2><CodeEditor initial={lesson.example}/></>}</>}<div className="actions lesson-end"><Button secondary onClick={()=>setTab('practice')}>К практическим заданиям <ArrowRight size={16}/></Button><Button onClick={()=>setTab('quiz')}>Проверить понимание</Button></div></>}
+          {tab==='theory' && <>{lessonDetails[id] ? <DetailedTheory id={id} progress={progress} update={update}/> : <><TheoryMarkdown markdown={lesson.theory}/><LearningExperiment topic={id}/><a className="source" href={lesson.source} target="_blank" rel="noreferrer">Первоисточник ↗</a>{lesson.example&&<><h2>Интерактивный пример</h2><CodeEditor initial={lesson.example}/></>}</>}<div className="actions lesson-end"><Button secondary onClick={()=>setTab('practice')}>К практическим заданиям <ArrowRight size={16}/></Button><Button onClick={()=>setTab('quiz')}>Проверить понимание</Button></div></>}
           {tab==='practice' && <><h2>Задачи по теме</h2>{related.length ? related.map(e => <button key={e.id} className="exercise-row" onClick={()=>go(`task/${e.id}`)}><span className="area-icon"><Code2 size={20}/></span><span className="grow"><strong>{e.title}</strong><small>{e.kind} · {e.difficulty}</small></span>{progress.solved.includes(e.id)&&<CircleCheck size={18} className="green"/>}<ChevronRight size={18}/></button>) : <p className="note">Практические задания для этой темы готовятся. Для экспериментов используй песочницу.</p>}</>}
           {tab==='quiz' && <><h2>Проверка понимания</h2>{lesson.questions.map((question,index)=><Quiz key={index} id={`${id}:${index}`} question={question} progress={progress} onAnswer={(qid,correct)=>update(p=>({...p,answers:{...p.answers,[qid]:p.answers[qid]||correct},mistakes:correct?p.mistakes:{...p.mistakes,[qid]:(p.mistakes[qid]||0)+1}}))}/>)}</>}
           <div className="lesson-complete-row"><Button disabled={progress.studied.includes(id)} onClick={()=>update(p=>({...p,studied:add(p.studied,id)}))}><CircleCheck size={17}/>{progress.studied.includes(id)?'Тема изучена':'Отметить тему изученной'}</Button>{index+1<chapter.length&&<Button secondary onClick={()=>go(`lesson/${chapter[index+1].id}`)}>Следующая тема <ArrowRight size={16}/></Button>}</div>
@@ -155,23 +167,57 @@ function LessonPage({ id, progress, update }: {id:string;progress:Progress;updat
 }
 function Roadmaps({mode,progress}:{mode?:string;progress:Progress}){const boot=mode==='bootcamp';const [selection,setSelection]=useState('linear');const selected=topicById[selection];return <><PageTitle title="Роадмапы">Планируй обучение по зависимостям и цели.</PageTitle><div className="tabs"><button className={!boot?'active':''} onClick={()=>go('roadmaps')}>Основной маршрут</button><button className={boot?'active':''} onClick={()=>go('roadmaps/bootcamp')}>Avito DS Bootcamp</button></div>{boot?<><div className="panel roadmap-overview"><div><h2>Classic ML + LLM</h2><p>Резервный трек NLP + LLM. Сначала Python и математический фундамент, затем Classic ML и пробное интервью.</p><small>Дедлайн подготовки — до 15 января · 2 часа в рабочий день, больше на праздниках.</small></div><div><b>{pct(bootIds.filter(id=>progress.studied.includes(id)).length,bootIds.length)}%</b><Meter value={pct(bootIds.filter(id=>progress.studied.includes(id)).length,bootIds.length)}/></div></div><div className="roadmap-list">{bootcampStages.map((stage,index)=><section className="road-stage" key={stage.title}><div className="stage-index">{index+1}</div><div className="panel"><h2>{stage.title}</h2><p>{stage.description}</p><Meter value={pct(stage.ids.filter(id=>progress.studied.includes(id)).length,stage.ids.length)}/><div className="road-topics">{stage.ids.map(id=><TopicRow key={id} topic={topicById[id]} progress={progress}/>)}</div></div></section>)}</div><Button onClick={()=>go('interview')}>К тренировке интервью <ArrowRight size={17}/></Button></>:<><div className="panel"><h2>Как связаны направления</h2><p>Выбери тему в схеме, чтобы увидеть необходимые знания и продолжение маршрута.</p><div className="dependency-map">{[['Основы',['syntax','objects','algebra','probability','git']],['Фундамент',['numbers','strings','collections','linear','distributions','functions']],['Углубление',['complexity','calculus','estimation','sql-basics','http']],['Прикладные навыки',['patterns','optimization','hypotheses','numpy','fastapi']],['Специализация',['pandas','eda','ml-foundations','regression','classification']],['Дальнейшее развитие',['metrics','trees','boosting','neural','transformers']]].map(([label,ids],i)=><div className="map-lane" key={String(label)}><h4>{label}</h4>{(ids as string[]).map(id=><button className={`map-node ${selection===id?'active':''} ${progress.studied.includes(id)?'finished':''}`} key={id} onClick={()=>setSelection(id)}>{topicById[id].title}{progress.studied.includes(id)&&<Check size={16}/>}</button>)}{i<5&&<ArrowDown className="lane-arrow" size={18}/>}</div>)}</div><div className="selected-node"><div><h3>{selected.title}</h3><small>{selected.description}</small><div className="related-links">{selected.prerequisites.map(id=><button key={id} className="chip" onClick={()=>setSelection(id)}>← {topicById[id].title}</button>)}{topics.filter(t=>t.prerequisites.includes(selection)).map(t=><button className="chip" key={t.id} onClick={()=>setSelection(t.id)}>{t.title} →</button>)}</div></div><Button onClick={()=>go(`lesson/${selection}`)}>Открыть тему <ArrowRight size={16}/></Button></div></div><div className="section-heading"><h2>Полная карта</h2></div><div className="area-grid">{areas.map(a=><button className="area-card" key={a.id} onClick={()=>go(`learn/${a.id}`)}><strong>{a.title}</strong><p>{a.description}</p><small>{topics.filter(t=>t.area===a.id).length} тем</small></button>)}</div></>}</>}
 
-function Practice({progress}:{progress:Progress}){const [filter,setFilter]=useState('Все');const [query,setQuery]=useState('');const options=['Все','Учебная','Рабочая','Лайвкодинг','Лабораторная','SQL'];const list=exercises.filter(e=>(filter==='Все'||filter===e.kind||filter==='SQL'&&e.language==='sql')&&`${e.title} ${e.prompt}`.toLowerCase().includes(query.toLowerCase()));return <><PageTitle title="Практика">Решай учебные упражнения и задачи из разработки.</PageTitle><div className="filterbar"><div className="chips">{options.map(o=><button className={`chip ${filter===o?'selected':''}`} key={o} onClick={()=>setFilter(o)}>{o}</button>)}</div><input className="search-input" placeholder="Найти задачу" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="panel">{list.length?list.map(e=><button key={e.id} onClick={()=>go(`task/${e.id}`)} className="exercise-row"><span className="area-icon"><Code2 size={21}/></span><span className="grow"><strong>{e.title}</strong><small>{topicById[e.topic].title} · {e.kind}</small></span><span className="status">{e.difficulty}</span>{progress.solved.includes(e.id)&&<CircleCheck className="green" size={20}/>}<ChevronRight size={18}/></button>):<p>Задач не найдено.</p>}</div></>}
+function Practice({progress}:{progress:Progress}) {
+  const [filter,setFilter]=useState('Все');
+  const [area,setArea]=useState('Все');
+  const [query,setQuery]=useState('');
+  const options=['Все','Учебная','Рабочая','Лайвкодинг','Лабораторная','SQL','Локальный Python'];
+  const list=exercises.filter(e=>(filter==='Все'||filter===e.kind||filter==='SQL'&&e.language==='sql'||filter==='Локальный Python'&&e.environment==='native')&&(area==='Все'||topicById[e.topic].area===area)&&`${e.title} ${e.prompt} ${topicById[e.topic].title}`.toLowerCase().includes(query.trim().toLowerCase()));
+  return <><PageTitle title="Практика">Решай учебные упражнения и задачи из разработки.</PageTitle><div className="filterbar"><div className="chips">{options.map(o=><button className={`chip ${filter===o?'selected':''}`} key={o} onClick={()=>setFilter(o)}>{o}</button>)}</div><input className="search-input" placeholder="Найти задачу" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="practice-chapter"><label>Глава<select value={area} onChange={e=>setArea(e.target.value)}><option value="Все">Все главы</option>{areas.filter(a=>exercises.some(e=>topicById[e.topic].area===a.id)).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label><small>Найдено {list.length} задач</small></div><div className="panel">{list.length?list.map(e=><button key={e.id} onClick={()=>go(`task/${e.id}`)} className="exercise-row"><span className="area-icon"><Code2 size={21}/></span><span className="grow"><strong>{e.title}</strong><small>{topicById[e.topic].title} · {e.kind}{e.environment==='native'?' · Локальный Python':''}</small></span><span className="status">{e.difficulty}</span>{progress.solved.includes(e.id)&&<CircleCheck className="green" size={20}/>}<ChevronRight size={18}/></button>):<p>Задач не найдено.</p>}</div></>;
+}
+function NativeTaskEditor({ task, draft, onDraft, onSolved }: {task:Exercise;draft?:string;onDraft:(code:string)=>void;onSolved:()=>void}) {
+  const [code,setCode]=useState(draft??task.starter);
+  const [message,setMessage]=useState('');
+  const [hint,setHint]=useState(false);
+  const [solution,setSolution]=useState(false);
+  const reportInput=useRef<HTMLInputElement>(null);
+  function change(value:string) { setCode(value);onDraft(value);setMessage(''); }
+  async function importReport(event:React.ChangeEvent<HTMLInputElement>) {
+    try {
+      const file=event.target.files?.[0];
+      if (!file) return;
+      const value=JSON.parse(await file.text());
+      if (!validateLocalTaskReport(value,task,code)) throw new Error('Отчёт не соответствует этой задаче или текущей версии решения. Скачай файл заново и повтори запуск.');
+      setMessage('Проверки пройдены. Решение засчитано.');
+      onSolved();
+    } catch (error) { setMessage(error instanceof Error?error.message:String(error)); }
+    finally { event.target.value=''; }
+  }
+  return <div className="native-task">
+    <div className="note"><strong>Локальный CPython 3.14+</strong><p>Здесь требуются возможности операционной системы. Напиши решение, скачай проверочный .py и запусти его командой ниже в папке загрузки. Успешный запуск создаст JSON-отчёт. Импортируй его, чтобы засчитать задачу.</p></div>
+    <div className="editor-wrap"><div className="editor-header"><span><FileCode2 size={16}/> {task.id}.py</span><button className="link" onClick={()=>change(task.starter)}>Сбросить код</button></div><textarea className="code-editor" aria-label="Редактор локального решения" value={code} spellCheck={false} onChange={event=>change(event.target.value)} onKeyDown={event=>{if(event.key!=='Tab')return;event.preventDefault();const el=event.currentTarget;const start=el.selectionStart;change(code.slice(0,start)+'    '+code.slice(el.selectionEnd));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=start+4})}}/>
+      <div className="editor-actions"><Button onClick={()=>downloadText(`${task.id}.py`,createLocalTaskScript(task,code))}><Download size={16}/> Скачать решение с тестами</Button><Button secondary onClick={()=>reportInput.current?.click()}><Upload size={16}/> Импортировать отчёт</Button><input type="file" accept="application/json,.json" hidden ref={reportInput} onChange={importReport}/></div>
+    </div>
+    <div className="panel native-command"><h3>Команда запуска</h3><code>python {task.id}.py</code><p>Ожидаемый файл {task.id}-result.json. Тесты должны выполниться без исключений. Это локальная самопроверка.</p>{message&&<div className="feedback" role="status">{message}</div>}</div>
+    <div className="task-help"><button className="link" onClick={()=>setHint(v=>!v)}>{hint?'Скрыть подсказку':'Подсказка'}</button><button className="link" onClick={()=>setSolution(v=>!v)}>{solution?'Скрыть решение':'Посмотреть решение'}</button>{hint&&<p className="note">{task.hint}</p>}{solution&&<pre className="solution">{task.solution}</pre>}</div>
+  </div>;
+}
 
 function TaskPage({ id, progress, update }: {id:string;progress:Progress;update:UpdateProgress}) {
   const task = exercises.find(t=>t.id===id);
   if (!task) return <PageTitle title="Задача отсутствует"/>;
-  const guide=coreLabGuides[id];
+  const guide=coreLabGuides[id]||advancedLabGuides[id];
   return <>
     <button className="back" onClick={()=>go('practice')}><ArrowLeft size={16}/> Практика</button>
     <PageTitle title={task.title}>{task.kind} · {task.difficulty} · {task.language.toUpperCase()}{guide&&` · ~${guide.minutes} мин`}</PageTitle>
     {guide&&<div className="panel lab-guide"><h2>Рабочий сценарий</h2><p>{guide.context}</p><div className="lab-guide-grid"><section><h3>Этапы реализации</h3><ol>{guide.stages.map(stage=><li key={stage}>{stage}</li>)}</ol></section><section><h3>Критерии приёмки</h3><ul>{guide.acceptance.map(item=><li key={item}>{item}</li>)}</ul></section></div><details><summary>Пример входных данных и результата</summary><pre className="solution">{guide.sample}</pre></details></div>}
-    <div className="panel"><h2>Условие задачи</h2><p>{task.prompt}</p>{task.language==='sql'&&<details><summary>Посмотреть схему и данные</summary><pre className="solution">{sqlSchema}</pre></details>}<p><button className="link" onClick={()=>go(`lesson/${task.topic}`)}>Связанная тема: {topicById[task.topic].title}</button></p>{progress.solved.includes(id)&&<p className="status complete"><CircleCheck size={16}/> Задача решена</p>}<CodeEditor key={id} initial={task.starter} language={task.language} exercise={task} draft={progress.drafts[id]} onDraft={code=>update(p=>({...p,drafts:{...p.drafts,[id]:code}}))} onSolved={()=>update(p=>({...p,solved:add(p.solved,id)}))}/></div>
+    <div className="panel"><h2>Условие задачи</h2><p>{task.prompt}</p>{task.language==='sql'&&<details><summary>Посмотреть схему и данные</summary><pre className="solution">{sqlSchema}</pre></details>}<p><button className="link" onClick={()=>go(`lesson/${task.topic}`)}>Связанная тема: {topicById[task.topic].title}</button></p>{progress.solved.includes(id)&&<p className="status complete"><CircleCheck size={16}/> Задача решена</p>}{task.environment==='native'?<NativeTaskEditor key={id} task={task} draft={progress.drafts[id]} onDraft={code=>update(p=>({...p,drafts:{...p.drafts,[id]:code}}))} onSolved={()=>update(p=>({...p,solved:add(p.solved,id)}))}/>:<CodeEditor key={id} initial={task.starter} language={task.language} exercise={task} draft={progress.drafts[id]} onDraft={code=>update(p=>({...p,drafts:{...p.drafts,[id]:code}}))} onSolved={()=>update(p=>({...p,solved:add(p.solved,id)}))}/>}</div>
   </>;
 }
 function Interview({progress,update}:{progress:Progress;update:(fn:(p:Progress)=>Progress)=>void}){const [started,setStarted]=useState(false),[index,setIndex]=useState(0),[seconds,setSeconds]=useState(0);const list=lessons.filter(l=>bootIds.includes(l.id)).flatMap(l=>l.questions.map((q,i)=>({q,id:`${l.id}:${i}`,topic:l.id})));useEffect(()=>{if(!started)return;const t=setInterval(()=>setSeconds(s=>s+1),1000);return()=>clearInterval(t)},[started]);const current=list[index];return <><PageTitle title="Собеседования">Теория ML, Python и практика технических интервью.</PageTitle><div className="panel interview-banner"><Timer size={34}/><div><h2>Avito DS Bootcamp · пробная секция</h2><p>{list.length} вопросов из доступных уроков. Отвечай без подсказок, а затем переходи к лайвкодингу.</p></div><Button onClick={()=>{setStarted(!started);if(!started){setIndex(0);setSeconds(0)}}}>{started?'Завершить':'Начать тренировку'}</Button></div>{started&&current&&<section className="panel"><div className="section-heading"><h2>Вопрос {index+1} / {list.length}</h2><span className="status"><Timer size={15}/>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div><p>{topicById[current.topic].title}</p><Quiz key={current.id} question={current.q} id={current.id} progress={progress} onAnswer={(id,ok)=>update(p=>({...p,answers:{...p.answers,[id]:p.answers[id]||ok},mistakes:ok?p.mistakes:{...p.mistakes,[id]:(p.mistakes[id]||0)+1}}))}/><div className="actions"><Button secondary disabled={index===0} onClick={()=>setIndex(i=>i-1)}>Назад</Button><Button onClick={()=>index===list.length-1?setStarted(false):setIndex(i=>i+1)}>{index===list.length-1?'Завершить':'Следующий вопрос'} <ArrowRight size={16}/></Button></div></section>}<section className="panel"><h2>Лайвкодинг</h2>{exercises.filter(e=>e.kind==='Лайвкодинг').map(e=><button key={e.id} className="topic-row" onClick={()=>go(`task/${e.id}`)}><span><strong>{e.title}</strong><small>{e.difficulty}</small></span><ArrowRight size={18}/></button>)}</section></>}
 
 type InventoryEntry = { name:string; library:string; topic:string; url:string; description:string; signature:string; kind:string; category:string; version:string };
-type ReferenceEntry = InventoryEntry & { example?:string; authored?:boolean };
+type ReferenceEntry = InventoryEntry & { example?:string; authored?:boolean; native?:boolean };
 function ReferencePage() {
   const [inventory, setInventory] = useState<InventoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -203,7 +249,7 @@ function ReferencePage() {
     <div className="panel reference-summary"><div><h2>Python 3.14 · каталог</h2><p>{inventory.length.toLocaleString('ru-RU')} доступных имён из {new Set(inventory.map(r=>r.library)).size} групп. Подробные карточки с русскими объяснениями и примерами дополняют индекс, полученный в CPython 3.14.10.</p>{loading&&<small>Загрузка каталога…</small>}{error&&<p role="alert">{error}</p>}</div><div className="actions"><Button secondary={mode!=='all'} onClick={()=>change(()=>setMode('all'))}>Весь каталог</Button><Button secondary={mode!=='authored'} onClick={()=>change(()=>setMode('authored'))}>Разобранные карточки</Button></div></div>
     <div className="panel reference-filter-panel"><input className="search-input reference-search" aria-label="Поиск по API" placeholder="Например: DataFrame.merge, str.split, deque" value={query} onChange={e=>change(()=>setQuery(e.target.value))}/><label>Библиотека<select value={library} onChange={e=>change(()=>setLibrary(e.target.value))}><option value="Все">Все библиотеки</option>{[...new Set(all.map(r=>r.library))].sort().map(l=><option key={l}>{l}</option>)}</select></label><label>Тип API<select value={kind} onChange={e=>change(()=>setKind(e.target.value))}><option value="Все">Все типы</option>{[...new Set(all.map(r=>r.kind))].sort().map(k=><option key={k}>{k}</option>)}</select></label></div>
     <div className="section-heading"><h2>Найдено {matching.length.toLocaleString('ru-RU')}</h2><span className="status">Страница {currentPage+1} / {pageCount}</span></div>
-    {matching.slice(currentPage*pageSize,(currentPage+1)*pageSize).map(entry=><details className="panel reference" key={entry.name}><summary><span className="status">{entry.library}</span> <b>{entry.name}</b> {entry.authored&&<span className="chapter-tag"><Check size={13}/> Разобрано</span>}</summary><div className="reference-details"><div className="reference-meta"><span className="status">{entry.kind}</span>{entry.version&&<span className="status">{entry.version}</span>}<span className="status">{entry.category}</span></div>{entry.signature?<code className="reference-signature">{entry.signature}</code>:<p>Сигнатуру уточни в официальной документации.</p>}{entry.description&&<><small>{entry.authored?'Описание и применение':'Описание из документации объекта (англ.)'}</small><p>{entry.description}</p></>}{entry.example&&<MarkdownExample code={entry.example}/>}<div className="actions"><a href={entry.url} target="_blank" rel="noreferrer">Документация ↗</a><button className="link" onClick={()=>go(`lesson/${entry.topic}`)}>К уроку</button></div></div></details>)}
+    {matching.slice(currentPage*pageSize,(currentPage+1)*pageSize).map(entry=><details className="panel reference" key={entry.name}><summary><span className="status">{entry.library}</span> <b>{entry.name}</b> {entry.authored&&<span className="chapter-tag"><Check size={13}/> Разобрано</span>}</summary><div className="reference-details"><div className="reference-meta"><span className="status">{entry.kind}</span>{entry.version&&<span className="status">{entry.version}</span>}<span className="status">{entry.category}</span></div>{entry.signature?<code className="reference-signature">{entry.signature}</code>:<p>Сигнатуру уточни в официальной документации.</p>}{entry.description&&<><small>{entry.authored?'Описание и применение':'Описание из документации объекта (англ.)'}</small><p>{entry.description}</p></>}{entry.example&&<MarkdownExample code={entry.example} native={entry.native}/>}<div className="actions"><a href={entry.url} target="_blank" rel="noreferrer">Документация ↗</a><button className="link" onClick={()=>go(`lesson/${entry.topic}`)}>К уроку</button></div></div></details>)}
     {!loading&&!matching.length&&<div className="panel"><p>По выбранным условиям ничего не найдено.</p></div>}
     <div className="section-controls"><Button secondary disabled={currentPage===0} onClick={()=>{setPage(currentPage-1);window.scrollTo(0,0)}}><ArrowLeft size={16}/> Предыдущая</Button><Button secondary disabled={currentPage+1>=pageCount} onClick={()=>{setPage(currentPage+1);window.scrollTo(0,0)}}>Следующая <ArrowRight size={16}/></Button></div>
   </>;
