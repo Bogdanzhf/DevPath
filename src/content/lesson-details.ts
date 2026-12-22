@@ -1,9 +1,10 @@
 import type { Lesson } from '../curriculum';
 import { coreDetails, loadCoreSections, type Detail, type LessonSection } from './python-core';
 import { advancedDetails } from './advanced-python';
+import { algorithmDetails } from './algorithms';
 
 export type { LessonSection };
-export const lessonDetails: Record<string, Detail> = { ...coreDetails, ...advancedDetails };
+export const lessonDetails: Record<string, Detail> = { ...coreDetails, ...advancedDetails, ...algorithmDetails };
 
 export async function loadLessonSections(id: string): Promise<LessonSection[]> {
   return id in coreDetails ? loadCoreSections(id) : lessonDetails[id].sections;

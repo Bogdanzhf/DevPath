@@ -1,7 +1,8 @@
 import { coreExercises } from './content/python-core/exercises';
 import { advancedExercises } from './content/advanced-python/exercises';
+import { algorithmExercises } from './content/algorithms/exercises';
 
-export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; environment?: 'native'; prompt: string; starter: string; tests: string; hint: string; solution: string };
+export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; environment?: 'native'; prompt: string; starter: string; tests: string; hint: string; solution: string; analysis?: string };
 
 const python = (id: string, topic: string, title: string, difficulty: Exercise['difficulty'], kind: Exercise['kind'], prompt: string, starter: string, tests: string, hint: string, solution: string): Exercise => ({ id, topic, title, difficulty, kind, prompt, starter, tests, hint, solution, language: 'python' });
 const sql = (id: string, topic: string, title: string, prompt: string, expected: unknown[][], solution: string): Exercise => ({ id, topic, title, difficulty: 'Средняя', kind: 'Рабочая', language: 'sql', prompt, starter: 'SELECT ', tests: JSON.stringify(expected), hint: 'Используй указанные таблицы и требуемый ORDER BY. Проверь NULL и дубликаты.', solution });
@@ -25,4 +26,5 @@ export const exercises: Exercise[] = [
   sql('sql-running','sql-windows','Накопительная выручка','Для каждого paid-заказа выведи id и накопительную сумму amount внутри user_id в порядке id. Итог отсортируй по id.',[[1,100],[2,300],[4,150],[6,50]],'SELECT id,SUM(amount) OVER(PARTITION BY user_id ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM orders WHERE status=\'paid\' ORDER BY id;'),
   ...coreExercises,
   ...advancedExercises,
+  ...algorithmExercises,
 ];

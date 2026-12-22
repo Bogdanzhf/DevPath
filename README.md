@@ -2,7 +2,7 @@
 
 Русскоязычная платформа персонального обучения Python, Backend, Data Science и ML. Автор — [Bogdanzhf](https://github.com/Bogdanzhf). Доступны учебная карта, приоритетный маршрут Avito DS Bootcamp, уроки, практика Python и SQL, пробное интервью, справочник и локальное сохранение прогресса.
 
-Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены две главы — [Python Core](docs/python-core.md) и [Advanced Python](docs/advanced-python.md).
+Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены три главы — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md) и [Алгоритмы и структуры данных](docs/algorithms.md).
 
 ## Запуск
 
@@ -36,6 +36,7 @@ Workflow `.github/workflows/pages.yml` проверяет тесты, собир
 - `src/reference.ts` — начальные карточки публичного API и ссылки на документацию.
 - `src/content/python-core/` — подробные разделы, банк вопросов и практика первой главы, импортированные конспекты Notes и версионированный индекс API.
 - `src/content/advanced-python/` — разделы, задачи и лабораторные Advanced Python.
+- `src/content/algorithms/` — теория, вопросы, задачи на лайвкодинг, разборы сложности и алгоритмические лабораторные работы.
 - `src/local-execution.ts` — формирование задания для локального CPython и проверка соответствия отчёта текущему заданию и решению.
 - `tools/` — воспроизводимый импорт собственных ноутбуков и генерация индекса API из CPython 3.14.
 - `src/progress.ts` — версия формата сохранения и проверка импорта.

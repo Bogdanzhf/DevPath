@@ -5,9 +5,22 @@ import { answerMatches, emptyProgress, validateProgress } from './progress';
 import { coreDetails, loadCoreSections } from './content/python-core';
 import inventory from './content/python-core/api.json';
 import { advancedDetails } from './content/advanced-python';
+import { algorithmDetails } from './content/algorithms';
+import { algorithmLabGuides } from './content/algorithms/exercises';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
+  it('в алгоритмах все учебные темы подробно раскрыты и имеют проверяемую практику',()=>{
+    for (const topic of topics.filter(t=>t.area==='algorithms')) {
+      const detail=algorithmDetails[topic.id];
+      expect(detail.sections.length).toBeGreaterThanOrEqual(5);
+      expect(detail.questions.length).toBeGreaterThanOrEqual(4);
+      expect(detail.sources.length).toBeGreaterThanOrEqual(2);
+      expect(exercises.filter(e=>e.topic===topic.id).length).toBeGreaterThanOrEqual(2);
+    }
+    for (const id of Object.keys(algorithmLabGuides)) expect(exercises.find(e=>e.id===id)?.kind).toBe('Лабораторная');
+    expect(inventory.some(entry=>entry.name==='graphlib.TopologicalSorter.static_order')).toBe(true);
+  });
   it('содержит уникальные темы, совместимые ссылки и ациклические зависимости', () => {
     const ids = new Set(topics.map(t => t.id));
     expect(ids.size).toBe(topics.length);

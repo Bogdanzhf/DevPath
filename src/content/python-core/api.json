@@ -41613,6 +41613,204 @@
     "version": "3.14.10"
   },
   {
+    "name": "graphlib.CycleError",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Subclass of ValueError raised by TopologicalSorter.prepare if cycles\nexist in the working graph.",
+    "signature": "",
+    "kind": "Класс",
+    "category": "graphlib",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.CycleError.__eq__",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return self==value.",
+    "signature": "graphlib.CycleError.__eq__(self, value, /)",
+    "kind": "Метод",
+    "category": "CycleError",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.CycleError.__hash__",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return hash(self).",
+    "signature": "graphlib.CycleError.__hash__(self, /)",
+    "kind": "Метод",
+    "category": "CycleError",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.CycleError.__lt__",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return self<value.",
+    "signature": "graphlib.CycleError.__lt__(self, value, /)",
+    "kind": "Метод",
+    "category": "CycleError",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.CycleError.add_note",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Add a note to the exception",
+    "signature": "graphlib.CycleError.add_note(self, note, /)",
+    "kind": "Метод",
+    "category": "CycleError",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.CycleError.args",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "",
+    "signature": "",
+    "kind": "Атрибут",
+    "category": "CycleError",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.CycleError.with_traceback",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Set self.__traceback__ to tb and return self.",
+    "signature": "graphlib.CycleError.with_traceback(self, tb, /)",
+    "kind": "Метод",
+    "category": "CycleError",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Provides functionality to topologically sort a graph of hashable nodes",
+    "signature": "graphlib.TopologicalSorter(graph=None)",
+    "kind": "Класс",
+    "category": "graphlib",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.__bool__",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "",
+    "signature": "graphlib.TopologicalSorter.__bool__(self)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.__eq__",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return self==value.",
+    "signature": "graphlib.TopologicalSorter.__eq__(self, value, /)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.__hash__",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return hash(self).",
+    "signature": "graphlib.TopologicalSorter.__hash__(self, /)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.__lt__",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return self<value.",
+    "signature": "graphlib.TopologicalSorter.__lt__(self, value, /)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.add",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Add a new node and its predecessors to the graph.",
+    "signature": "graphlib.TopologicalSorter.add(self, node, *predecessors)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.done",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Marks a set of nodes returned by \"get_ready\" as processed.",
+    "signature": "graphlib.TopologicalSorter.done(self, *nodes)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.get_ready",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return a tuple of all the nodes that are ready.",
+    "signature": "graphlib.TopologicalSorter.get_ready(self)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.is_active",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Return ``True`` if more progress can be made and ``False`` otherwise.",
+    "signature": "graphlib.TopologicalSorter.is_active(self)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.prepare",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Mark the graph as finished and check for cycles in the graph.",
+    "signature": "graphlib.TopologicalSorter.prepare(self)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
+    "name": "graphlib.TopologicalSorter.static_order",
+    "library": "graphlib",
+    "topic": "graphs",
+    "url": "https://docs.python.org/3.14/library/graphlib.html",
+    "description": "Returns an iterable of nodes in a topological order.",
+    "signature": "graphlib.TopologicalSorter.static_order(self)",
+    "kind": "Метод",
+    "category": "TopologicalSorter",
+    "version": "3.14.10"
+  },
+  {
     "name": "hashlib.algorithms_available",
     "library": "hashlib",
     "topic": "stdlib",
@@ -42132,7 +42330,7 @@
   {
     "name": "heapq.heapify",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Transform list into a heap, in-place, in O(len(heap)) time.",
     "signature": "heapq.heapify(heap, /)",
@@ -42143,7 +42341,7 @@
   {
     "name": "heapq.heapify_max",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Maxheap variant of heapify.",
     "signature": "heapq.heapify_max(heap, /)",
@@ -42154,7 +42352,7 @@
   {
     "name": "heapq.heappop",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Pop the smallest item off the heap, maintaining the heap invariant.",
     "signature": "heapq.heappop(heap, /)",
@@ -42165,7 +42363,7 @@
   {
     "name": "heapq.heappop_max",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Maxheap variant of heappop.",
     "signature": "heapq.heappop_max(heap, /)",
@@ -42176,7 +42374,7 @@
   {
     "name": "heapq.heappush",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Push item onto heap, maintaining the heap invariant.",
     "signature": "heapq.heappush(heap, item, /)",
@@ -42187,7 +42385,7 @@
   {
     "name": "heapq.heappush_max",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Push item onto max heap, maintaining the heap invariant.",
     "signature": "heapq.heappush_max(heap, item, /)",
@@ -42198,7 +42396,7 @@
   {
     "name": "heapq.heappushpop",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Push item on the heap, then pop and return the smallest item from the heap.",
     "signature": "heapq.heappushpop(heap, item, /)",
@@ -42209,7 +42407,7 @@
   {
     "name": "heapq.heappushpop_max",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Maxheap variant of heappushpop.",
     "signature": "heapq.heappushpop_max(heap, item, /)",
@@ -42220,7 +42418,7 @@
   {
     "name": "heapq.heapreplace",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Pop and return the current smallest value, and add the new item.",
     "signature": "heapq.heapreplace(heap, item, /)",
@@ -42231,7 +42429,7 @@
   {
     "name": "heapq.heapreplace_max",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Maxheap variant of heapreplace.",
     "signature": "heapq.heapreplace_max(heap, item, /)",
@@ -42242,7 +42440,7 @@
   {
     "name": "heapq.merge",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Merge multiple sorted inputs into a single sorted output.",
     "signature": "heapq.merge(*iterables, key=None, reverse=False)",
@@ -42253,7 +42451,7 @@
   {
     "name": "heapq.nlargest",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Find the n largest elements in a dataset.",
     "signature": "heapq.nlargest(n, iterable, key=None)",
@@ -42264,7 +42462,7 @@
   {
     "name": "heapq.nsmallest",
     "library": "heapq",
-    "topic": "stdlib",
+    "topic": "heaps",
     "url": "https://docs.python.org/3.14/library/heapq.html",
     "description": "Find the n smallest elements in a dataset.",
     "signature": "heapq.nsmallest(n, iterable, key=None)",
