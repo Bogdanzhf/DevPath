@@ -1,3 +1,5 @@
+import { enrichCoreLessons } from './content/python-core';
+
 export type Topic = { id: string; title: string; description: string; area: string; prerequisites: string[]; minutes: number; priority: boolean };
 export const areas = [
   { id: 'python', title: 'Python Core', icon: 'code', description: 'Язык, коллекции, функции, ООП и стандартная библиотека.' },
@@ -16,13 +18,21 @@ export const areas = [
 
 const topic = (area: string, id: string, title: string, description: string, prerequisites: string[] = [], priority = false, minutes = 45): Topic => ({ id, area, title, description, prerequisites, priority, minutes });
 export const topics: Topic[] = [
-  topic('python','objects','Типы, ссылки и изменяемость','Ссылки, идентичность, копирование и хешируемость.',[],true),
-  topic('python','collections','Коллекции и строки','list, tuple, dict, set, str, collections.', ['objects'],true),
-  topic('python','control','Условия, циклы и comprehensions','Ветвления, циклы, match, генераторы коллекций.',['objects'],true),
-  topic('python','functions','Функции и области видимости','Аргументы, LEGB, замыкания, декораторы.',['objects','control'],true),
-  topic('python','errors','Исключения и ресурсы','try, except, finally, with, собственные исключения.',['functions']),
-  topic('python','oop','Объектно-ориентированное программирование','Классы, композиция, наследование, MRO, dataclass.',['functions'],true),
-  topic('python','stdlib','Стандартная библиотека','collections, itertools, functools, pathlib, datetime, json, re.',['collections','functions']),
+  topic('python','syntax','Синтаксис и выполнение Python','Исходный код, интерпретатор, имена, выражения, ввод и вывод.',[],true,75),
+  topic('python','objects','Объекты, ссылки и изменяемость','Типы, идентичность, копирование, хеширование и модель памяти.',['syntax'],true,90),
+  topic('python','numbers','Числа, операторы и логика','int, float, complex, bool, Decimal, Fraction, операции и точность.',['objects'],true,100),
+  topic('python','strings','Строки, Unicode и байты','str, bytes, форматирование, кодировки, методы и производительность.',['objects'],true,150),
+  topic('python','collections','Коллекции Python','list, tuple, dict, set, frozenset — механика, методы и сложность.', ['objects'],true,160),
+  topic('python','control','Условия, циклы и comprehensions','Ветвления, циклы, match, генераторы коллекций.',['numbers','collections'],true,100),
+  topic('python','functions','Функции и области видимости','Аргументы, LEGB, замыкания, декораторы.',['objects','control'],true,140),
+  topic('python','collections-module','Модуль collections','deque, Counter, defaultdict, namedtuple, ChainMap, ABC и практика.',['collections','functions'],true,145),
+  topic('python','errors','Исключения и ресурсы','try, except, finally, with, группы и собственные исключения.',['functions'],true,140),
+  topic('python','files','Файлы, потоки и данные','pathlib, io, кодировки, JSON, CSV и контекстные менеджеры.',['strings','errors'],false,120),
+  topic('python','modules','Модули и организация программы','import, пакеты, __main__, структура приложения и импортные циклы.',['functions','errors'],false,90),
+  topic('python','oop','Объектно-ориентированное программирование','Классы, атрибуты, методы, композиция, наследование, MRO.',['functions'],true,180),
+  topic('python','oop-model','Продвинутая объектная модель','Магические методы, дескрипторы, метаклассы, dataclass, enum.',['oop'],false,180),
+  topic('python','oop-design','Проектирование на Python','SOLID, интерфейсы, доменная модель и композиция.',['oop','oop-model'],false,150),
+  topic('python','stdlib','Стандартная библиотека','itertools, functools, math, statistics, datetime, re, logging и testing.',['collections-module','functions','files','modules'],false,150),
   topic('advanced','iterators','Итераторы и генераторы','Протоколы итерации, yield, ленивые вычисления.',['functions','collections'],true),
   topic('advanced','typing','Типизация и протоколы','Generics, Protocol, variance, mypy, pyright.',['oop']),
   topic('advanced','runtime','Модель выполнения CPython','Байткод, GC, память, GIL, free-threaded Python.',['objects','oop']),
@@ -75,7 +85,7 @@ export const topics: Topic[] = [
 ];
 
 export const bootcampStages = [
-  { title: 'Разминка и Python', description: '4 занятия · коллекции, функции и задачи', ids: ['objects','collections','control','functions','iterators','oop','complexity','patterns'] },
+  { title: 'Разминка и Python', description: 'Повтори ключевые механизмы языка и реши задачи', ids: ['syntax','objects','numbers','strings','collections','control','functions','collections-module','errors','iterators','oop','complexity','patterns'] },
   { title: 'Математический фундамент', description: '5 занятий · формулы, расчёты и интуиция', ids: ['algebra','linear','calculus','optimization','probability','distributions','information','estimation','hypotheses'] },
   { title: 'Данные и SQL', description: '3 занятия · обработка и запросы', ids: ['numpy','pandas','eda','sql-basics','sql-joins','sql-windows'] },
   { title: 'Classic ML', description: '5 занятий · основа технического интервью', ids: ['ml-foundations','regression','classification','metrics','trees','boosting','pipeline'] },
@@ -88,7 +98,7 @@ export type Lesson = { id: string; theory: string; source: string; example?: str
 const q = (prompt: string, options: string[], answer: string, explanation: string): Question => ({ prompt, options, answer, explanation });
 const m = (prompt: string, answer: string, explanation: string): Question => ({ prompt, answer, explanation, math: true });
 const lesson = (id: string, theory: string, source: string, questions: Question[], example?: string): Lesson => ({ id, theory, source, questions, example });
-export const lessons: Lesson[] = [
+const baseLessons: Lesson[] = [
   lesson('objects', '## Объекты и ссылки\nВ Python имя связывается с объектом. Присваивание `b = a` создаёт ещё одну ссылку; оно не копирует содержимое. `id()` отражает идентичность в пределах времени жизни объекта, `is` сравнивает идентичность, `==` — значения.\n\n### Изменяемость и хешируемость\n`list`, `dict`, `set` изменяемы. `str`, `int`, `tuple` неизменяемы, но кортеж может содержать изменяемый объект. Для ключа словаря нужен стабильный хеш и согласованное равенство.\n\n### Копирование\n`copy.copy()` копирует внешний контейнер, `copy.deepcopy()` рекурсивно копирует граф объектов с учётом уже посещённых объектов. В backend это важно при работе с вложенными настройками и общими mutable-структурами.', 'https://docs.python.org/3.14/reference/datamodel.html', [q('Чему равен a после b.append(3), если a = [1, 2]; b = a?', ['[1, 2]', '[1, 2, 3]', 'TypeError'], '[1, 2, 3]', 'Оба имени ссылаются на один изменяемый список.'), q('Можно ли использовать (1, []) как ключ dict?', ['Да','Нет'], 'Нет', 'Кортеж хешируется только при хешируемых элементах.')], 'a = [[1], [2]]\nb = a.copy()\nb[0].append(3)\nprint(a, b)\nprint(a is b, a[0] is b[0])'),
   lesson('collections','## Выбор структуры данных\n| Тип | Доступ | Для чего |\n|---|---|---|\n| list | индекс O(1) | порядок и накопление |\n| tuple | индекс O(1) | неизменяемая последовательность |\n| dict | ожидаемо O(1) по ключу | сопоставление |\n| set | ожидаемо O(1) на membership | уникальность |\n\n`dict` сохраняет порядок вставки, `set` не предоставляет упорядоченную последовательность. Список подходит для последовательного обхода; вставка в начало списка обычно O(n). `collections.deque` даёт O(1) добавление и удаление с обоих концов. `Counter` полезен для частот, `defaultdict` — для группировки.\n\n### Из практики\nПри дедупликации событий сохраняйте `seen` как set и результат как list, если нужен исходный порядок. Для ключа словаря используйте неизменяемые значения с согласованным хешем.', 'https://docs.python.org/3.14/library/collections.html', [q('Что выбрать для FIFO-очереди?', ['list.insert(0, x)','collections.deque','set'], 'collections.deque','deque эффективно добавляет и извлекает элементы с противоположных концов.'), q('Какова ожидаемая сложность проверки x in set?', ['O(n)','O(log n)','O(1)'],'O(1)','Хеш-таблица обеспечивает ожидаемую константную сложность; коллизии могут ухудшить её.')], 'from collections import Counter\nwords = ["api", "ml", "api", "sql"]\nprint(Counter(words).most_common(2))'),
   lesson('control','## Управление потоком\n`if/elif/else` выбирает ровно одну ветвь. `for` перебирает элементы итератора, `while` выполняется пока условие истинно. `break` завершает ближайший цикл, `continue` переходит к следующей итерации. `else` у цикла выполняется при штатном завершении без break.\n\n### Comprehensions\n`[f(x) for x in xs if p(x)]` строит список. Генераторное выражение `(f(x) for x in xs)` вычисляет значения лениво. `match` — структурное сопоставление с образцом; захват имени отличается от сравнения с константой.\n\nИзбегайте изменения списка, который вы обходите. Для фильтрации сформируйте новый список или явно управляйте индексом.', 'https://docs.python.org/3.14/tutorial/controlflow.html', [q('Когда выполнится else после for?', ['При любом break','При исчерпании итератора без break','Только если список пуст'],'При исчерпании итератора без break','else отражает нормальное завершение цикла.'),q('Какой объект вычисляет элементы лениво?', ['[x*x for x in xs]','(x*x for x in xs)','{x*x for x in xs}'],'(x*x for x in xs)','Генераторное выражение создаёт итератор.')], 'numbers = [2, -1, 4, 0]\npositive = [n for n in numbers if n > 0]\nprint(positive)'),
@@ -131,5 +141,6 @@ export const lessons: Lesson[] = [
   lesson('python315','## Новые возможности Python 3.15\nСравниваем с базовой версией 3.14 по официальному What’s New. Среди изменений 3.15 — явные lazy imports, встроенные `frozendict` и `sentinel`, UTF-8 по умолчанию, распаковки в comprehensions, стабильный ABI для free-threaded-сборок, новый пакет profiling.\n\nИзменения языка и стандартной библиотеки проверяются отдельно от совместимости PyPI-зависимостей. Примеры с синтаксисом 3.15 запускайте в окружении 3.15; браузерная среда DevPath основана на 3.14.\n\nПрактический порядок миграции: прочитать porting guide, проверить deprecated API, создать отдельное окружение, установить зависимости, выполнить тесты, проверить изменения кодировок и производительности.', 'https://docs.python.org/3.15/whatsnew/3.15.html', [q('Что проверяют перед переходом проекта на новую версию Python?', ['Только версию среды','Совместимость зависимостей и тесты','Только название репозитория'],'Совместимость зависимостей и тесты','Native-пакеты и поведение API могут различаться между версиями.')]),
 ];
 
+export const lessons = enrichCoreLessons(baseLessons);
 export const lessonById = Object.fromEntries(lessons.map(item => [item.id, item])) as Record<string, Lesson | undefined>;
 export const topicById = Object.fromEntries(topics.map(item => [item.id, item])) as Record<string, Topic>;

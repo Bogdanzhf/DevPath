@@ -1,5 +1,5 @@
-export type Progress = { version: 1; studied: string[]; solved: string[]; answers: Record<string, boolean>; drafts: Record<string, string>; mistakes: Record<string, number>; theme: 'light' | 'dark' };
-export const emptyProgress: Progress = { version: 1, studied: [], solved: [], answers: {}, drafts: {}, mistakes: {}, theme: 'light' };
+export type Progress = { version: 1; studied: string[]; readSections: string[]; solved: string[]; answers: Record<string, boolean>; drafts: Record<string, string>; mistakes: Record<string, number>; theme: 'light' | 'dark' };
+export const emptyProgress: Progress = { version: 1, studied: [], readSections: [], solved: [], answers: {}, drafts: {}, mistakes: {}, theme: 'light' };
 const key = 'devpath.progress.v1';
 
 export function validateProgress(value: unknown): Progress {
@@ -7,8 +7,8 @@ export function validateProgress(value: unknown): Progress {
   const p = value as Partial<Progress>;
   const strings = (x: unknown): x is string[] => Array.isArray(x) && x.every(v => typeof v === 'string');
   const record = (x: unknown, type: string) => !!x && typeof x === 'object' && !Array.isArray(x) && Object.values(x).every(v => typeof v === type);
-  if (p.version !== 1 || !strings(p.studied) || !strings(p.solved) || !record(p.answers, 'boolean') || !record(p.drafts, 'string') || !record(p.mistakes, 'number') || !['light','dark'].includes(p.theme || '')) throw new Error('Некорректный формат прогресса');
-  return { ...p, studied: [...new Set(p.studied)], solved: [...new Set(p.solved)] } as Progress;
+  if (p.version !== 1 || !strings(p.studied) || (p.readSections !== undefined && !strings(p.readSections)) || !strings(p.solved) || !record(p.answers, 'boolean') || !record(p.drafts, 'string') || !record(p.mistakes, 'number') || !['light','dark'].includes(p.theme || '')) throw new Error('Некорректный формат прогресса');
+  return { ...p, studied: [...new Set(p.studied)], readSections: [...new Set(p.readSections ?? [])], solved: [...new Set(p.solved)] } as Progress;
 }
 
 export function loadProgress(): Progress {

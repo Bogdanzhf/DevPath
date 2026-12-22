@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { bootcampStages, lessons, topics } from './curriculum';
 import { exercises } from './tasks';
 import { answerMatches, emptyProgress, validateProgress } from './progress';
+import { coreDetails, loadCoreSections } from './content/python-core';
+import inventory from './content/python-core/api.json';
 
 describe('учебная карта', () => {
   it('содержит уникальные темы, совместимые ссылки и ациклические зависимости', () => {
@@ -24,6 +26,30 @@ describe('учебная карта', () => {
       if (q.options) expect(q.options.filter(a => a === q.answer)).toHaveLength(1);
     }
   });
+  it('в первой главе каждой теме соответствуют подробные разделы, вопросы и практические задачи', async () => {
+    for (const topic of topics.filter(t=>t.area==='python')) {
+      const detail=coreDetails[topic.id];
+      expect(detail).toBeDefined();
+      expect(detail.sections.length).toBeGreaterThanOrEqual(5);
+      const sections=await loadCoreSections(topic.id);
+      expect(sections.map(s=>s.title)).toEqual(detail.sections.map(s=>s.title));
+      expect(sections.every(s=>s.title.trim()&&s.markdown.trim())).toBe(true);
+      expect(detail.sources.length).toBeGreaterThanOrEqual(1);
+      expect(detail.questions.length).toBeGreaterThanOrEqual(3);
+      expect(exercises.some(e=>e.topic===topic.id)).toBe(true);
+    }
+    expect(bootcampStages.flatMap(s=>s.ids).every(id=>lessons.some(l=>l.id===id))).toBe(true);
+  });
+  it('индекс API содержит уникальные имена с версией и существующей учебной темой', () => {
+    expect(new Set(inventory.map(r=>r.name)).size).toBe(inventory.length);
+    for (const entry of inventory) {
+      expect(entry.version.startsWith('3.14.')).toBe(true);
+      expect(topics.some(t=>t.id===entry.topic)).toBe(true);
+      expect(entry.url.startsWith('https://docs.python.org/3.14/')).toBe(true);
+    }
+    expect(inventory.some(r=>r.name==='str.split')).toBe(true);
+    expect(inventory.some(r=>r.name==='collections.deque.append')).toBe(true);
+  });
 });
 
 describe('прогресс и математический ввод', () => {
@@ -31,6 +57,9 @@ describe('прогресс и математический ввод', () => {
     expect(validateProgress(JSON.parse(JSON.stringify(emptyProgress)))).toEqual(emptyProgress);
     expect(() => validateProgress({ version: 1, studied: ['a'] })).toThrow();
     expect(validateProgress({ ...emptyProgress, studied: ['a', 'a'] }).studied).toEqual(['a']);
+    const { readSections: _, ...old } = emptyProgress;
+    expect(validateProgress({ ...old, studied: ['objects'] }).readSections).toEqual([]);
+    expect(validateProgress({ ...emptyProgress, readSections: ['objects:0', 'objects:0'] }).readSections).toEqual(['objects:0']);
   });
   it('понимает запятую, унарный минус, дробь и пробелы', () => {
     expect(answerMatches('0,5', '0.5')).toBe(true);

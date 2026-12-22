@@ -1,6 +1,7 @@
 {
   "name": "devpath",
   "version": "0.1.0",
+  "author": { "name": "Bogdanzhf", "url": "https://github.com/Bogdanzhf" },
   "private": true,
   "type": "module",
   "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build", "preview": "vite preview", "test": "vitest run" },

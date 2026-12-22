@@ -1,4 +1,6 @@
-export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг'; language: 'python' | 'sql'; prompt: string; starter: string; tests: string; hint: string; solution: string };
+import { coreExercises } from './content/python-core/exercises';
+
+export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; prompt: string; starter: string; tests: string; hint: string; solution: string };
 
 const python = (id: string, topic: string, title: string, difficulty: Exercise['difficulty'], kind: Exercise['kind'], prompt: string, starter: string, tests: string, hint: string, solution: string): Exercise => ({ id, topic, title, difficulty, kind, prompt, starter, tests, hint, solution, language: 'python' });
 const sql = (id: string, topic: string, title: string, prompt: string, expected: unknown[][], solution: string): Exercise => ({ id, topic, title, difficulty: 'Средняя', kind: 'Рабочая', language: 'sql', prompt, starter: 'SELECT ', tests: JSON.stringify(expected), hint: 'Используй указанные таблицы и требуемый ORDER BY. Проверь NULL и дубликаты.', solution });
@@ -20,4 +22,5 @@ export const exercises: Exercise[] = [
   sql('sql-paid','sql-basics','Оплаченная выручка','Для каждого пользователя с оплаченными заказами выведи user_id и SUM(amount). Отсортируй по user_id.',[[1,300],[2,150],[4,50]],'SELECT user_id, SUM(amount) FROM orders WHERE status=\'paid\' GROUP BY user_id ORDER BY user_id;'),
   sql('sql-all','sql-joins','Активность всех пользователей','Выведи id пользователя и количество оплаченных заказов. Включи пользователей с нулём заказов. Сортировка по id.',[[1,2],[2,1],[3,0],[4,1]],'SELECT u.id, COUNT(o.id) FROM users u LEFT JOIN orders o ON u.id=o.user_id AND o.status=\'paid\' GROUP BY u.id ORDER BY u.id;'),
   sql('sql-running','sql-windows','Накопительная выручка','Для каждого paid-заказа выведи id и накопительную сумму amount внутри user_id в порядке id. Итог отсортируй по id.',[[1,100],[2,300],[4,150],[6,50]],'SELECT id,SUM(amount) OVER(PARTITION BY user_id ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM orders WHERE status=\'paid\' ORDER BY id;'),
+  ...coreExercises,
 ];
