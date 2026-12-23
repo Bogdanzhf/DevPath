@@ -2,7 +2,7 @@
 
 Русскоязычная платформа персонального обучения Python, Backend, Data Science и ML. Автор — [Bogdanzhf](https://github.com/Bogdanzhf). Доступны учебная карта, приоритетный маршрут Avito DS Bootcamp, уроки, практика Python и SQL, пробное интервью, справочник и локальное сохранение прогресса.
 
-Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены пять глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md) и [SQL](docs/sql.md).
+Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены шесть из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md) и [Математика](docs/math.md).
 
 ## Запуск
 
@@ -18,6 +18,7 @@ npm run dev
 ```bash
 npm test
 npm run build
+npm run test:pages
 npm run preview
 ```
 
@@ -27,7 +28,7 @@ npm run preview
 
 ## GitHub Pages
 
-Workflow `.github/workflows/pages.yml` проверяет тесты, собирает проект и публикует `dist` при push в `main`. Для первого запуска на GitHub Pages необходимо создать репозиторий и выбрать GitHub Actions в настройках Pages. Hash-навигация и относительные пути поддерживают размещение в папке репозитория.
+Workflow `.github/workflows/pages.yml` проверяет тесты, собирает проект, проверяет доступность статических ресурсов под `/DevPath/` и публикует `dist` при push в `main`. PR в `main` проходит проверки сборки. Порядок первого подключения репозитория и переноса накопленного прогресса описан в [инструкции публикации](docs/github-pages.md).
 
 ## Контент
 
@@ -39,6 +40,8 @@ Workflow `.github/workflows/pages.yml` проверяет тесты, собир
 - `src/content/algorithms/` — теория, вопросы, задачи на лайвкодинг, разборы сложности и алгоритмические лабораторные работы.
 - `src/content/backend/` — учебные материалы, интеграционные задания и лабораторные, индекс и карточки API Backend.
 - `src/content/sql/` — учебные материалы SQL, реляционные наборы данных, задания, лабораторные и справочник команд.
+- `src/content/math/` — математический фундамент для ML и аналитики, формулы, расчётные упражнения, Python и лабораторные работы.
+- `src/math-answer.ts` — обработка математических ответов с дробями, степенями, векторами и матрицами.
 - `public/sql-runner.py` — общий исполнитель SQLite для браузера и автоматических проверок CPython.
 - `labs/backend/` — воспроизводимая локальная среда Poetry для Backend.
 - `src/local-execution.ts` — формирование задания для локального CPython и проверка соответствия отчёта текущему заданию и решению.

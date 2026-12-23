@@ -3,6 +3,14 @@ import { useState } from 'react';
 export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'optimization') return <GradientExperiment/>;
   if (topic === 'probability') return <BayesExperiment/>;
+  if (topic === 'functions-graphs') return <SigmoidExperiment/>;
+  if (topic === 'linear') return <VectorProjectionExperiment/>;
+  if (topic === 'svd-pca') return <PrincipalDirectionExperiment/>;
+  if (topic === 'calculus') return <TangentExperiment/>;
+  if (topic === 'numerical-optimization') return <GradientExperiment/>;
+  if (topic === 'distributions') return <BinomialExperiment/>;
+  if (topic === 'limit-theorems') return <SamplingExperiment/>;
+  if (topic === 'information') return <EntropyExperiment/>;
   if (topic === 'concurrency' || topic === 'async-resilience') return <ConcurrencyExperiment/>;
   if (topic === 'complexity') return <ComplexityExperiment/>;
   if (topic === 'search') return <BinarySearchExperiment/>;
@@ -14,6 +22,67 @@ export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'sql-window-advanced') return <WindowFrameExperiment/>;
   if (topic === 'sql-analytics') return <RetentionExperiment/>;
   return null;
+}
+
+function SigmoidExperiment(){
+  const [z,setZ]=useState(1);
+  const sigmoid=(x:number)=>1/(1+Math.exp(-x));
+  const x=(value:number)=>35+(value+6)*36;
+  const y=(value:number)=>180-value*150;
+  const curve=Array.from({length:121},(_,i)=>-6+i/10).map((value,index)=>`${index?'L':'M'}${x(value)},${y(sigmoid(value))}`).join(' ');
+  return <section className="experiment"><h3>Сигмоида и её наклон</h3><p>Logit z преобразуется в вероятность. В центре наклон максимален, насыщение на краях уменьшает градиент.</p><div className="experiment-controls"><label>Logit z <b>{z.toFixed(1)}</b><input type="range" min="-6" max="6" step="0.1" value={z} onChange={event=>setZ(Number(event.target.value))}/></label></div><svg className="experiment-svg" viewBox="0 0 510 210" role="img" aria-label="График сигмоиды"><line x1="35" x2="467" y1="180" y2="180" stroke="currentColor" opacity=".4"/><line x1="251" x2="251" y1="20" y2="180" stroke="currentColor" opacity=".4"/><path d={curve} fill="none" stroke="var(--accent)" strokeWidth="3"/><line x1={x(z)} x2={x(z)} y1={y(sigmoid(z))} y2="180" stroke="var(--accent)" strokeDasharray="4 4"/><circle cx={x(z)} cy={y(sigmoid(z))} r="5" fill="var(--accent)"/><text x="20" y="33" fill="currentColor">1</text><text x="23" y="180" fill="currentColor">0</text><text x="31" y="202" fill="currentColor">−6</text><text x="247" y="202" fill="currentColor">0</text><text x="462" y="202" fill="currentColor">6</text></svg><div className="experiment-result"><span>Вероятность <b>{sigmoid(z).toFixed(4)}</b></span><span>Производная <b>{(sigmoid(z)*(1-sigmoid(z))).toFixed(4)}</b></span></div></section>;
+}
+
+function VectorProjectionExperiment(){
+  const [angle,setAngle]=useState(30);
+  const radians=angle*Math.PI/180, u=[Math.cos(radians),Math.sin(radians)];
+  const v=[3,2],dot=v[0]*u[0]+v[1]*u[1],p=u.map(number=>number*dot);
+  const x=(value:number)=>240+value*43,y=(value:number)=>150-value*43;
+  return <section className="experiment"><h3>Проекция вектора на направление</h3><p>Вектор x=(3,2) фиксирован. Вращай единичный вектор u. Проекция равна (x·u)u, остаток перпендикулярен направлению.</p><div className="experiment-controls"><label>Угол направления <b>{angle}°</b><input type="range" min="-90" max="180" value={angle} onChange={e=>setAngle(Number(e.target.value))}/></label></div><svg className="experiment-svg" viewBox="0 0 480 300" role="img" aria-label="Вектор, его проекция и перпендикулярный остаток"><line x1="20" y1={y(0)} x2="460" y2={y(0)} stroke="currentColor" opacity=".3"/><line x1={x(0)} y1="10" x2={x(0)} y2="290" stroke="currentColor" opacity=".3"/><line x1={x(-5*u[0])} y1={y(-5*u[1])} x2={x(5*u[0])} y2={y(5*u[1])} stroke="currentColor" strokeDasharray="5 5" opacity=".5"/><line x1={x(0)} y1={y(0)} x2={x(v[0])} y2={y(v[1])} stroke="var(--accent)" strokeWidth="3"/><line x1={x(0)} y1={y(0)} x2={x(p[0])} y2={y(p[1])} stroke="#bb7e35" strokeWidth="4"/><line x1={x(p[0])} y1={y(p[1])} x2={x(v[0])} y2={y(v[1])} stroke="currentColor" strokeDasharray="4 4"/><circle cx={x(v[0])} cy={y(v[1])} r="5" fill="var(--accent)"/><circle cx={x(p[0])} cy={y(p[1])} r="5" fill="#bb7e35"/><text x={x(v[0])+7} y={y(v[1])-7} fill="currentColor">x</text></svg><div className="experiment-result"><span>Скалярное произведение <b>{dot.toFixed(3)}</b></span><span>Проекция <b>({p.map(value=>value.toFixed(2)).join('; ')})</b></span><span>Норма остатка <b>{Math.hypot(v[0]-p[0],v[1]-p[1]).toFixed(3)}</b></span></div></section>;
+}
+
+function PrincipalDirectionExperiment(){
+  const [angle,setAngle]=useState(20);
+  const data=[[-3,-1],[-2,-1.2],[-1,-.2],[0,-.8],[0,.8],[1,.2],[2,1.2],[3,1]];
+  const theta=angle*Math.PI/180,u=[Math.cos(theta),Math.sin(theta)];
+  const projected=data.map(([a,b])=>{const dot=a*u[0]+b*u[1];return [dot*u[0],dot*u[1]]});
+  const variance=projected.reduce((sum,[a,b])=>sum+a*a+b*b,0)/data.reduce((sum,[a,b])=>sum+a*a+b*b,0);
+  const x=(value:number)=>255+value*57,y=(value:number)=>115-value*55;
+  return <section className="experiment"><h3>PCA: поиск направления максимальной дисперсии</h3><p>Данные уже центрированы. Меняй угол прямой и следи за долей энергии проекций. Первое главное направление максимизирует эту долю.</p><div className="experiment-controls"><label>Угол направления <b>{angle}°</b><input type="range" min="-90" max="90" value={angle} onChange={e=>setAngle(Number(e.target.value))}/></label></div><svg className="experiment-svg" viewBox="0 0 510 230" role="img" aria-label="Облако точек и проекции на выбранное направление"><line x1={x(-4*u[0])} y1={y(-4*u[1])} x2={x(4*u[0])} y2={y(4*u[1])} stroke="#bb7e35" strokeWidth="2"/>{data.map(([a,b],i)=><g key={i}><line x1={x(a)} y1={y(b)} x2={x(projected[i][0])} y2={y(projected[i][1])} stroke="currentColor" strokeDasharray="4 4" opacity=".55"/><circle cx={x(a)} cy={y(b)} r="5" fill="var(--accent)"/><circle cx={x(projected[i][0])} cy={y(projected[i][1])} r="3" fill="#bb7e35"/></g>)}</svg><div className="experiment-result"><span>Объяснённая дисперсия <b>{(100*variance).toFixed(1)}%</b></span><span>Остаточная доля <b>{(100*(1-variance)).toFixed(1)}%</b></span></div></section>;
+}
+
+function TangentExperiment(){
+  const [a,setA]=useState(1);
+  const x=(value:number)=>250+value*65,y=(value:number)=>185-value*15;
+  const graph=Array.from({length:61},(_,i)=>-3+i/10).map((value,index)=>`${index?'L':'M'}${x(value)},${y(value*value)}`).join(' ');
+  return <section className="experiment"><h3>Касательная к функции f(x)=x²</h3><p>В точке a производная 2a задаёт наклон касательной. Меняй точку и сравнивай знак и величину наклона.</p><div className="experiment-controls"><label>Точка a <b>{a.toFixed(1)}</b><input type="range" min="-2" max="2" step=".1" value={a} onChange={e=>setA(Number(e.target.value))}/></label></div><svg className="experiment-svg" viewBox="0 0 500 230" role="img" aria-label="Парабола и касательная"><line x1="45" x2="455" y1={y(0)} y2={y(0)} stroke="currentColor" opacity=".35"/><line x1={x(0)} x2={x(0)} y1="20" y2="215" stroke="currentColor" opacity=".35"/><path d={graph} stroke="var(--accent)" strokeWidth="3" fill="none"/><line x1={x(a-1)} x2={x(a+1)} y1={y(a*a-2*a)} y2={y(a*a+2*a)} stroke="#bb7e35" strokeWidth="3"/><circle cx={x(a)} cy={y(a*a)} r="5" fill="var(--accent)"/></svg><div className="experiment-result"><span>f(a) <b>{(a*a).toFixed(2)}</b></span><span>f′(a) <b>{(2*a).toFixed(2)}</b></span></div></section>;
+}
+
+function BinomialExperiment(){
+  const [p,setP]=useState(.35),[n,setN]=useState(10);
+  let comb=1;
+  const masses=Array.from({length:n+1},(_,k)=>{if(k>0)comb*= (n-k+1)/k;return comb*p**k*(1-p)**(n-k);});
+  const max=Math.max(...masses);
+  return <section className="experiment"><h3>Биномиальное распределение</h3><p>n независимых испытаний, p — вероятность успеха. Столбцы показывают массы P(X=k); их высота масштабируется по наибольшей массе.</p><div className="experiment-controls"><label>Вероятность p <b>{p.toFixed(2)}</b><input type="range" min="0.05" max=".95" step=".05" value={p} onChange={e=>setP(Number(e.target.value))}/></label><label>Испытания n <b>{n}</b><input type="range" min="2" max="25" value={n} onChange={e=>setN(Number(e.target.value))}/></label></div><div className="math-bars">{masses.map((mass,k)=><div key={k} title={k+': '+mass.toFixed(5)}><div style={{height:Math.max(1,mass/max*100)+'%'}}/><small>{k}</small></div>)}</div><div className="experiment-result"><span>E[X] <b>{(n*p).toFixed(2)}</b></span><span>Var(X) <b>{(n*p*(1-p)).toFixed(2)}</b></span><span>Σ P(X=k) <b>{masses.reduce((a,b)=>a+b,0).toFixed(4)}</b></span></div></section>;
+}
+
+function SamplingExperiment(){
+  const [n,setN]=useState(25);
+  let state=42;
+  const uniform=()=>{state=(1664525*state+1013904223)>>>0;return state/2**32;};
+  const means=Array.from({length:800},()=>Array.from({length:n},()=>Number(uniform()<.3)).reduce((a,b)=>a+b,0)/n);
+  const bins=Array.from({length:20},(_,i)=>means.filter(m=>Math.min(19,Math.floor(m*20))===i).length);
+  const max=Math.max(...bins);
+  const mean=means.reduce((a,b)=>a+b,0)/means.length;
+  const sd=Math.sqrt(means.reduce((sum,v)=>sum+(v-mean)**2,0)/(means.length-1));
+  return <section className="experiment"><h3>ЦПТ: распределение выборочных средних</h3><p>800 воспроизводимых выборок из Bernoulli(0.3). Меняется размер одной выборки, каждая полоса — доля средних в интервале ширины 0.05.</p><div className="experiment-controls"><label>Размер выборки n <b>{n}</b><input type="range" min="5" max="150" step="5" value={n} onChange={e=>setN(Number(e.target.value))}/></label></div><div className="math-bars">{bins.map((count,i)=><div key={i} title={`${(i/20).toFixed(2)}–${((i+1)/20).toFixed(2)}: ${count}`}><div style={{height:count/max*100+'%'}}/><small>{i%5===0?(i/20).toFixed(2):''}</small></div>)}</div><div className="experiment-result"><span>Среднее по выборкам <b>{mean.toFixed(3)}</b></span><span>Эмпирическое SD <b>{sd.toFixed(4)}</b></span><span>Теоретическая SE <b>{Math.sqrt(.3*.7/n).toFixed(4)}</b></span></div></section>;
+}
+
+function EntropyExperiment(){
+  const [p,setP]=useState(.5);
+  const entropy=(value:number)=>value===0||value===1?0:-value*Math.log2(value)-(1-value)*Math.log2(1-value);
+  const curve=Array.from({length:101},(_,i)=>i/100).map((value,index)=>`${index?'L':'M'}${35+value*430},${180-entropy(value)*150}`).join(' ');
+  return <section className="experiment"><h3>Энтропия бинарного распределения</h3><p>Меняй вероятность класса 1. Неопределённость максимальна при равновероятных классах и равна нулю для детерминированного исхода.</p><div className="experiment-controls"><label>Вероятность p <b>{p.toFixed(2)}</b><input type="range" min="0" max="1" step=".01" value={p} onChange={e=>setP(Number(e.target.value))}/></label></div><svg className="experiment-svg" viewBox="0 0 500 210" role="img" aria-label="Энтропия Bernoulli от вероятности"><line x1="35" x2="465" y1="180" y2="180" stroke="currentColor" opacity=".3"/><path d={curve} stroke="var(--accent)" strokeWidth="3" fill="none"/><circle cx={35+p*430} cy={180-entropy(p)*150} r="5" fill="var(--accent)"/><text x="30" y="201" fill="currentColor">0</text><text x="240" y="201" fill="currentColor">0.5</text><text x="461" y="201" fill="currentColor">1</text></svg><div className="experiment-result"><span>H(P) <b>{entropy(p).toFixed(4)} бит</b></span></div></section>;
 }
 
 function JoinExperiment() {

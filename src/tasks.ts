@@ -3,6 +3,7 @@ import { advancedExercises } from './content/advanced-python/exercises';
 import { algorithmExercises } from './content/algorithms/exercises';
 import { backendExercises } from './content/backend/exercises';
 import { sqlExercises } from './content/sql/exercises';
+import { mathExercises } from './content/math/exercises';
 import { sqlDatasetSchema, type SqlDatasetId, type SqlMode } from './content/sql/datasets';
 
 export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; environment?: 'native'; profile?: 'backend'; sqlDataset?:SqlDatasetId; sqlMode?:SqlMode; sqlPreview?:string; prompt: string; starter: string; tests: string; hint: string; solution: string; analysis?: string };
@@ -29,4 +30,5 @@ export const exercises: Exercise[] = [
   ...algorithmExercises,
   ...backendExercises,
   ...sqlExercises,
+  ...mathExercises,
 ];

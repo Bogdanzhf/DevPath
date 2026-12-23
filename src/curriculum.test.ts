@@ -14,9 +14,38 @@ import { sqlDetails } from './content/sql';
 import { sqlExercises, sqlLabGuides } from './content/sql/exercises';
 import { sqlDatasets, sqlDatasetVariants } from './content/sql/datasets';
 import { sqlReference } from './content/sql/reference';
+import { mathDetails } from './content/math';
+import { mathExercises, mathLabGuides } from './content/math/exercises';
+import { mathAnswerMatches } from './math-answer';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
+  it('математическая глава содержит теорию, ручные расчёты и проверяемую практику',()=>{
+    for (const topic of topics.filter(t=>t.area==='math')) {
+      const detail=mathDetails[topic.id];
+      expect(detail.sections.length).toBeGreaterThanOrEqual(5);
+      expect(detail.questions.filter(q=>q.math).length).toBeGreaterThanOrEqual(4);
+      expect(detail.sources.length).toBeGreaterThanOrEqual(2);
+      expect(mathExercises.filter(task=>task.topic===topic.id).length).toBeGreaterThanOrEqual(2);
+      for (const question of detail.questions.filter(q=>q.math)) expect(mathAnswerMatches(question.answer,question.answer,question.tolerance)).toBe(true);
+    }
+    for(const id of Object.keys(mathLabGuides)) expect(mathExercises.find(task=>task.id===id)?.kind).toBe('Лабораторная');
+  });
+  it('математический ввод понимает выражения, векторы и матрицы без исполнения кода',()=>{
+    expect(mathAnswerMatches('0,5','1/2')).toBe(true);
+    expect(mathAnswerMatches('-2^2','-4')).toBe(true);
+    expect(mathAnswerMatches('2^3^2','512')).toBe(true);
+    expect(mathAnswerMatches('sqrt(2)^2','2')).toBe(true);
+    expect(mathAnswerMatches('exp(ln(4))','4')).toBe(true);
+    expect(mathAnswerMatches('[1,2]','1;2')).toBe(true);
+    expect(mathAnswerMatches('1;2|3;4','[[1,2],[3,4]]')).toBe(true);
+    expect(mathAnswerMatches('1;2|3;4','1;2|4;3')).toBe(false);
+    expect(mathAnswerMatches('1/0','0')).toBe(false);
+    expect(mathAnswerMatches('sqrt(-1)','0')).toBe(false);
+    expect(mathAnswerMatches('1;alert(1)','1;2')).toBe(false);
+    expect(mathAnswerMatches('100000000001','100000000000')).toBe(false);
+    for (const lesson of lessons) for(const question of lesson.questions.filter(q=>q.math&&!q.options)) expect(mathAnswerMatches(question.answer,question.answer,question.tolerance)).toBe(true);
+  });
   it('SQL содержит подробные занятия, проверяемые задачи на нескольких наборах и лабораторные',()=>{
     for (const topic of topics.filter(t=>t.area==='sql')) {
       const detail=sqlDetails[topic.id];

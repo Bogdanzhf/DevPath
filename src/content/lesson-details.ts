@@ -4,9 +4,10 @@ import { advancedDetails } from './advanced-python';
 import { algorithmDetails } from './algorithms';
 import { backendDetails } from './backend';
 import { sqlDetails } from './sql';
+import { mathDetails } from './math';
 
 export type { LessonSection };
-export const lessonDetails: Record<string, Detail> = { ...coreDetails, ...advancedDetails, ...algorithmDetails, ...backendDetails, ...sqlDetails };
+export const lessonDetails: Record<string, Detail> = { ...coreDetails, ...advancedDetails, ...algorithmDetails, ...backendDetails, ...sqlDetails, ...mathDetails };
 
 export async function loadLessonSections(id: string): Promise<LessonSection[]> {
   return id in coreDetails ? loadCoreSections(id) : lessonDetails[id].sections;
