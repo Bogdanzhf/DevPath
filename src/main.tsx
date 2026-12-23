@@ -182,15 +182,25 @@ function CodeEditor({initial,language='python',exercise,onSolved,draft,onDraft,s
   function stop(){
     worker.current?.terminate();worker.current=null;
     if(timeout.current!==null)clearTimeout(timeout.current);
+    timeout.current=null;
     setStatus('idle');setOutput('Выполнение остановлено.');
+  }
+  function startTimeout(loading:boolean){
+    if(timeout.current!==null)clearTimeout(timeout.current);
+    timeout.current=window.setTimeout(()=>{
+      stop();
+      setOutput(loading?'Загрузка Python и библиотек заняла слишком много времени. Проверь подключение к интернету и повтори запуск.':'Превышено время выполнения. Можно повторить запуск.');
+    },loading?300000:120000);
   }
   function run(check=false){
     if(!worker.current)worker.current=new Worker(`${import.meta.env.BASE_URL}python-worker.mjs`,{type:'module'});
     setStatus('loading');setOutput('');setSqlResult(null);
     worker.current.onmessage=({data})=>{
       setStatus(data.status);
+      if(data.status==='running')startTimeout(false);
       if(data.status==='done'){
         if(timeout.current!==null)clearTimeout(timeout.current);
+        timeout.current=null;
         setOutput(data.output||'Выполнение завершено.');
         setSqlResult(data.sqlResult??null);
         if(check&&data.ok)onSolved?.();
@@ -198,11 +208,12 @@ function CodeEditor({initial,language='python',exercise,onSolved,draft,onDraft,s
     };
     worker.current.onerror=e=>{
       if(timeout.current!==null)clearTimeout(timeout.current);
+      timeout.current=null;
       setOutput(`Ошибка среды выполнения. ${e.message||'Проверь подключение к интернету и попробуй снова.'}`);
       setStatus('done');worker.current?.terminate();worker.current=null;
     };
     worker.current.postMessage({code,language,tests:check?exercise?.tests:undefined,schema:language==='sql'?sqlDatasetSchema(dataset):undefined,sqlMode:mode,sqlPreview:exercise?.sqlPreview??sqlPreview,sqlVariants:language==='sql'&&check?sqlDatasetVariants(dataset):undefined});
-    timeout.current=window.setTimeout(()=>{stop();setOutput('Превышено время выполнения. Можно повторить запуск.')},120000);
+    startTimeout(true);
   }
   const busy=status==='loading'||status==='running';
   return <div className="editor-wrap">
@@ -210,7 +221,7 @@ function CodeEditor({initial,language='python',exercise,onSolved,draft,onDraft,s
     <textarea className="code-editor" spellCheck={false} aria-label="Редактор кода" value={code} onChange={event=>updateCode(event.target.value)} onKeyDown={event=>{if(event.key==='Tab'){event.preventDefault();const el=event.currentTarget;const start=el.selectionStart;updateCode(code.slice(0,start)+'    '+code.slice(el.selectionEnd));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=start+4})}}}/>
     {language==='sql'&&<div className="sql-editor-note">SQLite · {mode==='script'?'SQL-скрипт с несколькими командами':'Один запрос SELECT/CTE/EXPLAIN'} · свежая база при каждом запуске</div>}
     <div className="editor-actions"><Button disabled={busy} onClick={()=>run()}><Play size={16}/> Запустить</Button>{exercise&&<Button secondary disabled={busy} onClick={()=>run(true)}><Check size={16}/> Проверить решение</Button>}{busy&&<Button secondary onClick={stop}>Остановить</Button>}</div>
-    <div className="console"><div className="console-title">Вывод {busy&&<span>{status==='loading'?'Загрузка Python…':'Выполнение…'}</span>}</div><pre role="status">{output||'Результат выполнения появится здесь.'}</pre></div>
+    <div className="console"><div className="console-title">Вывод {busy&&<span>{status==='loading'?'Загрузка Python и библиотек…':'Выполнение…'}</span>}</div><pre role="status">{output||'Результат выполнения появится здесь.'}</pre></div>
     {sqlResult&&<div className="sql-output"><h3>{mode==='script'?'Состояние после скрипта':'Результат запроса'}</h3><SqlResultTable {...sqlResult}/>{sqlResult.rows.length>0&&<button className="link" onClick={()=>{const csv=[sqlResult.columns,...sqlResult.rows].map(row=>row.map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(',')).join('\n');downloadText('result.csv','\ufeff'+csv,'text/csv;charset=utf-8')}}>Скачать результат CSV</button>}</div>}
     {exercise&&<div className="task-help"><button className="link" onClick={()=>setHint(!hint)}>{hint?'Скрыть подсказку':'Подсказка'}</button><button className="link" onClick={()=>setRevealed(!revealed)}>{revealed?'Скрыть решение':'Посмотреть решение'}</button>{hint&&<p className="note">{exercise.hint}</p>}{revealed&&<><pre className="solution">{exercise.solution}</pre>{exercise.analysis&&<p className="note"><strong>Разбор. </strong>{exercise.analysis}</p>}</>}</div>}
   </div>;
