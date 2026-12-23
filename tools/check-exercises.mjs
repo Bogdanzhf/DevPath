@@ -17,8 +17,13 @@ for source in sys.argv[1:]:
         asyncio.run(result)`;
 
 try {
-  const { exercises, sqlSchema } = await server.ssrLoadModule('/src/tasks.ts');
+  const { exercises } = await server.ssrLoadModule('/src/tasks.ts');
+  const { sqlDatasetSchema, sqlDatasetVariants } = await server.ssrLoadModule('/src/content/sql/datasets.ts');
   const { createLocalTaskScript, validateLocalTaskReport } = await server.ssrLoadModule('/src/local-execution.ts');
+  function runSql(task, code, options={encoding:'utf8',timeout:45000}) {
+    const dataset=task.sqlDataset||'legacy';
+    return spawnSync(python,['public/sql-runner.py'],{...options,input:JSON.stringify({code,schema:sqlDatasetSchema(dataset),mode:task.sqlMode||'query',tests:JSON.parse(task.tests),preview:task.sqlPreview||null,variants:sqlDatasetVariants(dataset)})});
+  }
   let passed = 0;
   for (const task of exercises) {
     let result;
@@ -32,12 +37,7 @@ try {
         if (!validateLocalTaskReport(report, task, task.solution)) throw Error(`Invalid report: ${task.id}`);
       }
     } else if (task.language === 'sql') {
-      const script = `import sqlite3,json
-con=sqlite3.connect(':memory:')
-con.executescript(${JSON.stringify(sqlSchema)})
-rows=con.execute(${JSON.stringify(task.solution)}).fetchall()
-assert [list(r) for r in rows] == json.loads(${JSON.stringify(task.tests)})`;
-      result = spawnSync(python, ['-c', script], options);
+      result = runSql(task,task.solution,options);
     } else {
       result = spawnSync(python, ['-c', asyncRunner, task.solution, task.tests], options);
     }
@@ -48,6 +48,18 @@ assert [list(r) for r in rows] == json.loads(${JSON.stringify(task.tests)})`;
     }
   }
   console.log(`Solutions and local reports: ${passed}/${exercises.length}`);
+  const incorrect = [
+    ['sql-select-march',"SELECT id,user_id,amount_cents FROM orders WHERE status='paid' AND created_at >= '2025-03-01' AND created_at < '2025-04-01' AND id<=116 ORDER BY amount_cents DESC,id;"],
+    ['sql-tx-rollback','SELECT 1;'],
+    ['sql-ddl-constraints',"CREATE TABLE customers(id INTEGER PRIMARY KEY,email TEXT,name TEXT,age INTEGER); INSERT INTO customers VALUES(1,'a@example.test','Анна',25);"],
+  ];
+  for (const [id,code] of incorrect) {
+    const task=exercises.find(item=>item.id===id);
+    const result=runSql(task,code);
+    const rejected=result.status===1&&JSON.parse(result.stdout).ok===false;
+    if(!rejected)throw Error(`SQL validator did not reject incorrect solution: ${id}`);
+  }
+  console.log(`SQL negative checks: ${incorrect.length}/${incorrect.length}`);
 } finally {
   await server.close();
   // Only remove the check files created in this process's dedicated temporary directory.

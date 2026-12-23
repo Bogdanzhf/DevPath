@@ -5,7 +5,8 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import '@fontsource-variable/inter';
 import { areas, bootcampStages, lessonById, lessons, topics, topicById, type Topic, type Question } from './curriculum';
-import { exercises, sqlSchema, type Exercise } from './tasks';
+import { exercises, type Exercise } from './tasks';
+import { isSqlDataset, sqlDatasets, sqlDatasetSchema, sqlDatasetVariants, type SqlDatasetId, type SqlMode, type SqlRow } from './content/sql/datasets';
 import { answerMatches, loadProgress, saveProgress, validateProgress, type Progress } from './progress';
 import { reference } from './reference';
 import { LearningExperiment } from './experiments';
@@ -14,6 +15,7 @@ import { coreLabGuides } from './content/python-core/exercises';
 import { advancedLabGuides } from './content/advanced-python/exercises';
 import { algorithmLabGuides } from './content/algorithms/exercises';
 import { backendLabGuides } from './content/backend/exercises';
+import { sqlLabGuides } from './content/sql/exercises';
 import backendProject from '../labs/backend/pyproject.toml?raw';
 import backendLock from '../labs/backend/poetry.lock?raw';
 import { createLocalTaskScript, validateLocalTaskReport } from './local-execution';
@@ -48,6 +50,23 @@ function MarkdownExample({ code, native, version='3.14', backend=false }: { code
   </div>;
 }
 
+type SqlResult = { columns:string[]; rows:SqlRow[] };
+
+function SqlResultTable({ columns, rows, limit=100 }:SqlResult&{limit?:number}) {
+  return <div className="sql-result"><div className="sql-table-scroll"><table><thead><tr>{columns.map((column,index)=><th key={index}>{column}</th>)}</tr></thead><tbody>{rows.slice(0,limit).map((row,index)=><tr key={index}>{row.map((value,cell)=><td key={cell} className={value===null?'sql-null':undefined}>{value===null?'NULL':String(value)}</td>)}</tr>)}</tbody></table></div><small>{rows.length===0?'Нет строк':`Строк: ${rows.length}${rows.length>limit?` · показано ${limit}`:''}`}</small></div>;
+}
+
+function SqlDataPanel({dataset}: {dataset:SqlDatasetId}) {
+  const data=sqlDatasets[dataset];
+  return <details className="sql-data-panel"><summary>Схема и данные · {data.title} ({data.tables.length} таблиц)</summary><p>{data.description}</p><div className="actions"><Button secondary onClick={()=>downloadText(`${dataset}.sql`,sqlDatasetSchema(dataset))}><Download size={15}/> Скачать учебную БД (.sql)</Button></div>{data.tables.map(entry=><details key={entry.name} className="sql-table-detail"><summary><code>{entry.name}</code><span>{entry.rows.length} строк</span></summary><p>{entry.description}</p><pre className="solution">{entry.definition}</pre><SqlResultTable columns={entry.columns} rows={entry.rows}/></details>)}<details><summary>Полный SQL создания и заполнения</summary><pre className="solution">{sqlDatasetSchema(dataset)}</pre></details></details>;
+}
+
+function SqlExample({code,dataset,mode}:{code:string;dataset:SqlDatasetId;mode:SqlMode}) {
+  const [open,setOpen]=useState(false);
+  const [preview,setPreview]=useState('');
+  return <div className="markdown-example"><div className="example-bar"><span>SQL · {sqlDatasets[dataset].title}</span><button className="link" onClick={()=>setOpen(value=>!value)}>{open?'Свернуть редактор':'Открыть в SQL-редакторе'}</button></div>{open?<><SqlDataPanel dataset={dataset}/>{mode==='script'&&<label className="sql-preview-label">Запрос показа результата после скрипта (необязательно)<input value={preview} onChange={event=>setPreview(event.target.value)} placeholder="SELECT * FROM table_name ORDER BY id"/></label>}<CodeEditor initial={code} language="sql" sqlDataset={dataset} sqlMode={mode} sqlPreview={mode==='script'?preview.trim()||undefined:undefined}/></>:<pre>{code}</pre>}</div>;
+}
+
 function TheoryMarkdown({ markdown }: {markdown:string}) {
   return <div className="markdown"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{
     pre: ({children}) => {
@@ -57,6 +76,11 @@ function TheoryMarkdown({ markdown }: {markdown:string}) {
       }
       if (React.isValidElement<{className?:string;children?:React.ReactNode}>(code) && ['language-python-local','language-python315','language-python-backend'].includes(code.props.className||'')) {
         return <MarkdownExample native backend={code.props.className==='language-python-backend'} version={code.props.className==='language-python315'?'3.15':'3.14'} code={String(code.props.children ?? '').replace(/\n$/, '')}/>;
+      }
+      if (React.isValidElement<{className?:string;children?:React.ReactNode}>(code)) {
+        const label=code.props.className||'';
+        const match=/^language-sql-(script-)?([a-z]+)$/.exec(label);
+        if(match&&isSqlDataset(match[2]))return <SqlExample dataset={match[2]} mode={match[1]?'script':'query'} code={String(code.props.children??'').replace(/\n$/,'')}/>;
       }
       return <pre>{children}</pre>;
     },
@@ -140,8 +164,52 @@ function Learning({ area, progress }: {area?:string;progress:Progress}) {
 }
 function Quiz({question,id,progress,onAnswer}: {question:Question;id:string;progress:Progress;onAnswer:(id:string,correct:boolean)=>void}) { const [answer,setAnswer]=useState('');const [result,setResult]=useState<boolean|null>(null);const input=useRef<HTMLInputElement>(null);function submit(){const correct=question.options?answer===question.answer:answerMatches(answer,question.answer);setResult(correct);onAnswer(id,correct);}function symbol(s:string){const el=input.current;const start=el?.selectionStart??answer.length;const end=el?.selectionEnd??start;setAnswer(answer.slice(0,start)+s+answer.slice(end));requestAnimationFrame(()=>{el?.focus();el?.setSelectionRange(start+s.length,start+s.length);});}return <div className="question"><p>{question.prompt}</p>{question.options?<div className="options">{question.options.map(opt=><button key={opt} className={`option ${answer===opt?'chosen':''}`} onClick={()=>{setAnswer(opt);setResult(null)}}>{opt}</button>)}</div>:<><input ref={input} className="answer-input" placeholder="Введи ответ" value={answer} onChange={e=>{setAnswer(e.target.value);setResult(null)}} onKeyDown={e=>{if(e.key==='Enter'&&answer.trim())submit()}}/>{question.math&&<div className="math-keys" aria-label="Математическая клавиатура">{['−','+','×','÷','/','²','³','√','π','Σ','∫','∇','≤','≥','≠','∞','(',')'].map(s=><button key={s} onClick={()=>symbol(s)}>{s}</button>)}</div>}</>}<div className="actions"><Button secondary disabled={!answer.trim()} onClick={submit}>Проверить</Button>{progress.answers[id]&&<span className="status complete"><Check size={14}/> Засчитано</span>}</div>{result!==null&&<div className={`feedback ${result?'correct':'wrong'}`}><strong>{result?'Верно!':'Проверь решение'}</strong><p>{question.explanation}</p></div>}</div> }
 
-function CodeEditor({initial,language='python',exercise,onSolved,draft,onDraft}: {initial:string;language?:'python'|'sql';exercise?:Exercise;onSolved?:()=>void;draft?:string;onDraft?:(code:string)=>void}) {const [code,setCode]=useState(draft??initial),[output,setOutput]=useState(''),[status,setStatus]=useState('idle'),[revealed,setRevealed]=useState(false),[hint,setHint]=useState(false);const worker=useRef<Worker|null>(null),timeout=useRef<number|null>(null);useEffect(()=>()=>{worker.current?.terminate();if(timeout.current!==null)clearTimeout(timeout.current)},[]);function stop(){worker.current?.terminate();worker.current=null;if(timeout.current!==null)clearTimeout(timeout.current);setStatus('idle');setOutput('Выполнение остановлено.');}function run(check=false){if(!worker.current){worker.current=new Worker(`${import.meta.env.BASE_URL}python-worker.mjs`,{type:'module'});}setStatus('loading');setOutput('');worker.current.onmessage=({data})=>{setStatus(data.status);if(data.status==='done'){if(timeout.current!==null)clearTimeout(timeout.current);setOutput(data.output||'Выполнение завершено.');if(check&&data.ok)onSolved?.();}};worker.current.onerror=e=>{if(timeout.current!==null)clearTimeout(timeout.current);setOutput(`Ошибка среды выполнения. ${e.message||'Проверь подключение к интернету и попробуй снова.'}`);setStatus('done');worker.current?.terminate();worker.current=null;};worker.current.postMessage({code,language,tests:check?exercise?.tests:undefined,schema:sqlSchema});timeout.current=window.setTimeout(()=>{stop();setOutput('Превышено время выполнения. Можно повторить запуск.')},120000);}const busy=status==='loading'||status==='running';return <div className="editor-wrap"><div className="editor-header"><span><FileCode2 size={16}/>{language==='sql'?'query.sql':'solution.py'}</span><button className="link" onClick={()=>{setCode(initial);onDraft?.(initial)}}>Сбросить код</button></div><textarea className="code-editor" spellCheck={false} aria-label="Редактор кода" value={code} onChange={e=>{setCode(e.target.value);onDraft?.(e.target.value)}} onKeyDown={e=>{if(e.key==='Tab'){e.preventDefault();const el=e.currentTarget;const start=el.selectionStart;const v=code.slice(0,start)+'    '+code.slice(el.selectionEnd);setCode(v);onDraft?.(v);requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=start+4})}}}/><div className="editor-actions"><Button disabled={busy} onClick={()=>run()}><Play size={16}/> Запустить</Button>{exercise&&<Button secondary disabled={busy} onClick={()=>run(true)}><Check size={16}/> Проверить решение</Button>}{busy&&<Button secondary onClick={stop}>Остановить</Button>}</div><div className="console"><div className="console-title">Вывод {busy&&<span>{status==='loading'?'Загрузка Python…':'Выполнение…'}</span>}</div><pre>{output||'Результат выполнения появится здесь.'}</pre></div>{exercise&&<div className="task-help"><button className="link" onClick={()=>setHint(!hint)}>{hint?'Скрыть подсказку':'Подсказка'}</button><button className="link" onClick={()=>setRevealed(!revealed)}>{revealed?'Скрыть решение':'Посмотреть решение'}</button>{hint&&<p className="note">{exercise.hint}</p>}{revealed&&<><pre className="solution">{exercise.solution}</pre>{exercise.analysis&&<p className="note"><strong>Разбор. </strong>{exercise.analysis}</p>}</>}</div>}</div> }
-
+function CodeEditor({initial,language='python',exercise,onSolved,draft,onDraft,sqlDataset,sqlMode,sqlPreview}: {initial:string;language?:'python'|'sql';exercise?:Exercise;onSolved?:()=>void;draft?:string;onDraft?:(code:string)=>void;sqlDataset?:SqlDatasetId;sqlMode?:SqlMode;sqlPreview?:string}) {
+  const [code,setCode]=useState(draft??initial);
+  const [output,setOutput]=useState(''),[status,setStatus]=useState('idle');
+  const [sqlResult,setSqlResult]=useState<SqlResult|null>(null);
+  const [revealed,setRevealed]=useState(false),[hint,setHint]=useState(false);
+  const worker=useRef<Worker|null>(null),timeout=useRef<number|null>(null);
+  const dataset=exercise?.sqlDataset??sqlDataset??'legacy';
+  const mode=exercise?.sqlMode??sqlMode??'query';
+  useEffect(()=>()=>{worker.current?.terminate();if(timeout.current!==null)clearTimeout(timeout.current)},[]);
+  function updateCode(value:string){setCode(value);onDraft?.(value)}
+  function stop(){
+    worker.current?.terminate();worker.current=null;
+    if(timeout.current!==null)clearTimeout(timeout.current);
+    setStatus('idle');setOutput('Выполнение остановлено.');
+  }
+  function run(check=false){
+    if(!worker.current)worker.current=new Worker(`${import.meta.env.BASE_URL}python-worker.mjs`,{type:'module'});
+    setStatus('loading');setOutput('');setSqlResult(null);
+    worker.current.onmessage=({data})=>{
+      setStatus(data.status);
+      if(data.status==='done'){
+        if(timeout.current!==null)clearTimeout(timeout.current);
+        setOutput(data.output||'Выполнение завершено.');
+        setSqlResult(data.sqlResult??null);
+        if(check&&data.ok)onSolved?.();
+      }
+    };
+    worker.current.onerror=e=>{
+      if(timeout.current!==null)clearTimeout(timeout.current);
+      setOutput(`Ошибка среды выполнения. ${e.message||'Проверь подключение к интернету и попробуй снова.'}`);
+      setStatus('done');worker.current?.terminate();worker.current=null;
+    };
+    worker.current.postMessage({code,language,tests:check?exercise?.tests:undefined,schema:language==='sql'?sqlDatasetSchema(dataset):undefined,sqlMode:mode,sqlPreview:exercise?.sqlPreview??sqlPreview,sqlVariants:language==='sql'&&check?sqlDatasetVariants(dataset):undefined});
+    timeout.current=window.setTimeout(()=>{stop();setOutput('Превышено время выполнения. Можно повторить запуск.')},120000);
+  }
+  const busy=status==='loading'||status==='running';
+  return <div className="editor-wrap">
+    <div className="editor-header"><span><FileCode2 size={16}/>{language==='sql'?(mode==='script'?'script.sql':'query.sql'):'solution.py'}</span><button className="link" onClick={()=>updateCode(initial)}>Сбросить код</button></div>
+    <textarea className="code-editor" spellCheck={false} aria-label="Редактор кода" value={code} onChange={event=>updateCode(event.target.value)} onKeyDown={event=>{if(event.key==='Tab'){event.preventDefault();const el=event.currentTarget;const start=el.selectionStart;updateCode(code.slice(0,start)+'    '+code.slice(el.selectionEnd));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=start+4})}}}/>
+    {language==='sql'&&<div className="sql-editor-note">SQLite · {mode==='script'?'SQL-скрипт с несколькими командами':'Один запрос SELECT/CTE/EXPLAIN'} · свежая база при каждом запуске</div>}
+    <div className="editor-actions"><Button disabled={busy} onClick={()=>run()}><Play size={16}/> Запустить</Button>{exercise&&<Button secondary disabled={busy} onClick={()=>run(true)}><Check size={16}/> Проверить решение</Button>}{busy&&<Button secondary onClick={stop}>Остановить</Button>}</div>
+    <div className="console"><div className="console-title">Вывод {busy&&<span>{status==='loading'?'Загрузка Python…':'Выполнение…'}</span>}</div><pre role="status">{output||'Результат выполнения появится здесь.'}</pre></div>
+    {sqlResult&&<div className="sql-output"><h3>{mode==='script'?'Состояние после скрипта':'Результат запроса'}</h3><SqlResultTable {...sqlResult}/>{sqlResult.rows.length>0&&<button className="link" onClick={()=>{const csv=[sqlResult.columns,...sqlResult.rows].map(row=>row.map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(',')).join('\n');downloadText('result.csv','\ufeff'+csv,'text/csv;charset=utf-8')}}>Скачать результат CSV</button>}</div>}
+    {exercise&&<div className="task-help"><button className="link" onClick={()=>setHint(!hint)}>{hint?'Скрыть подсказку':'Подсказка'}</button><button className="link" onClick={()=>setRevealed(!revealed)}>{revealed?'Скрыть решение':'Посмотреть решение'}</button>{hint&&<p className="note">{exercise.hint}</p>}{revealed&&<><pre className="solution">{exercise.solution}</pre>{exercise.analysis&&<p className="note"><strong>Разбор. </strong>{exercise.analysis}</p>}</>}</div>}
+  </div>;
+}
 function LessonPage({ id, progress, update }: {id:string;progress:Progress;update:UpdateProgress}) {
   const [tab, setTab] = useState<'theory'|'practice'|'quiz'>('theory');
   const topic = topicById[id];
@@ -240,19 +308,28 @@ function LiveCodingTimer() {
 function TaskPage({ id, progress, update }: {id:string;progress:Progress;update:UpdateProgress}) {
   const task = exercises.find(t=>t.id===id);
   if (!task) return <PageTitle title="Задача отсутствует"/>;
-  const guide=coreLabGuides[id]||advancedLabGuides[id]||algorithmLabGuides[id]||backendLabGuides[id];
+  const guide=coreLabGuides[id]||advancedLabGuides[id]||algorithmLabGuides[id]||backendLabGuides[id]||sqlLabGuides[id as keyof typeof sqlLabGuides];
   return <>
     <button className="back" onClick={()=>go('practice')}><ArrowLeft size={16}/> Практика</button>
     <PageTitle title={task.title}>{task.kind} · {task.difficulty} · {task.language.toUpperCase()}{guide&&` · ~${guide.minutes} мин`}</PageTitle>
     {task.kind==='Лайвкодинг'&&<LiveCodingTimer key={id}/>}
     {guide&&<div className="panel lab-guide"><h2>Рабочий сценарий</h2><p>{guide.context}</p><div className="lab-guide-grid"><section><h3>Этапы реализации</h3><ol>{guide.stages.map(stage=><li key={stage}>{stage}</li>)}</ol></section><section><h3>Критерии приёмки</h3><ul>{guide.acceptance.map(item=><li key={item}>{item}</li>)}</ul></section></div><details><summary>Пример входных данных и результата</summary><pre className="solution">{guide.sample}</pre></details></div>}
-    <div className="panel"><h2>Условие задачи</h2><p>{task.prompt}</p>{task.language==='sql'&&<details><summary>Посмотреть схему и данные</summary><pre className="solution">{sqlSchema}</pre></details>}<p><button className="link" onClick={()=>go(`lesson/${task.topic}`)}>Связанная тема: {topicById[task.topic].title}</button></p>{progress.solved.includes(id)&&<p className="status complete"><CircleCheck size={16}/> Задача решена</p>}{task.environment==='native'?<NativeTaskEditor key={id} task={task} draft={progress.drafts[id]} onDraft={code=>update(p=>({...p,drafts:{...p.drafts,[id]:code}}))} onSolved={()=>update(p=>({...p,solved:add(p.solved,id)}))}/>:<CodeEditor key={id} initial={task.starter} language={task.language} exercise={task} draft={progress.drafts[id]} onDraft={code=>update(p=>({...p,drafts:{...p.drafts,[id]:code}}))} onSolved={()=>update(p=>({...p,solved:add(p.solved,id)}))}/>}</div>
+    <div className="panel"><h2>Условие задачи</h2><p>{task.prompt}</p>{task.language==='sql'&&<SqlDataPanel dataset={task.sqlDataset??'legacy'}/>}<p><button className="link" onClick={()=>go(`lesson/${task.topic}`)}>Связанная тема: {topicById[task.topic].title}</button></p>{progress.solved.includes(id)&&<p className="status complete"><CircleCheck size={16}/> Задача решена</p>}{task.environment==='native'?<NativeTaskEditor key={id} task={task} draft={progress.drafts[id]} onDraft={code=>update(p=>({...p,drafts:{...p.drafts,[id]:code}}))} onSolved={()=>update(p=>({...p,solved:add(p.solved,id)}))}/>:<CodeEditor key={id} initial={task.starter} language={task.language} exercise={task} draft={progress.drafts[id]} onDraft={code=>update(p=>({...p,drafts:{...p.drafts,[id]:code}}))} onSolved={()=>update(p=>({...p,solved:add(p.solved,id)}))}/>}</div>
   </>;
 }
-function Interview({progress,update}:{progress:Progress;update:(fn:(p:Progress)=>Progress)=>void}){const [started,setStarted]=useState(false),[index,setIndex]=useState(0),[seconds,setSeconds]=useState(0);const list=lessons.filter(l=>bootIds.includes(l.id)).flatMap(l=>l.questions.map((q,i)=>({q,id:`${l.id}:${i}`,topic:l.id})));useEffect(()=>{if(!started)return;const t=setInterval(()=>setSeconds(s=>s+1),1000);return()=>clearInterval(t)},[started]);const current=list[index];return <><PageTitle title="Собеседования">Теория ML, Python и практика технических интервью.</PageTitle><div className="panel interview-banner"><Timer size={34}/><div><h2>Avito DS Bootcamp · пробная секция</h2><p>{list.length} вопросов из доступных уроков. Отвечай без подсказок, а затем переходи к лайвкодингу.</p></div><Button onClick={()=>{setStarted(!started);if(!started){setIndex(0);setSeconds(0)}}}>{started?'Завершить':'Начать тренировку'}</Button></div>{started&&current&&<section className="panel"><div className="section-heading"><h2>Вопрос {index+1} / {list.length}</h2><span className="status"><Timer size={15}/>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div><p>{topicById[current.topic].title}</p><Quiz key={current.id} question={current.q} id={current.id} progress={progress} onAnswer={(id,ok)=>update(p=>({...p,answers:{...p.answers,[id]:p.answers[id]||ok},mistakes:ok?p.mistakes:{...p.mistakes,[id]:(p.mistakes[id]||0)+1}}))}/><div className="actions"><Button secondary disabled={index===0} onClick={()=>setIndex(i=>i-1)}>Назад</Button><Button onClick={()=>index===list.length-1?setStarted(false):setIndex(i=>i+1)}>{index===list.length-1?'Завершить':'Следующий вопрос'} <ArrowRight size={16}/></Button></div></section>}<section className="panel"><h2>Лайвкодинг</h2>{exercises.filter(e=>e.kind==='Лайвкодинг').map(e=><button key={e.id} className="topic-row" onClick={()=>go(`task/${e.id}`)}><span><strong>{e.title}</strong><small>{e.difficulty}</small></span><ArrowRight size={18}/></button>)}</section></>}
-
+function Interview({progress,update}:{progress:Progress;update:UpdateProgress}) {
+  const [scope,setScope]=useState<'all'|'sql'|'python'>('all');
+  const [started,setStarted]=useState(false),[index,setIndex]=useState(0),[seconds,setSeconds]=useState(0);
+  const relevant=(id:string)=>scope==='sql'?topicById[id]?.area==='sql':scope==='python'?['python','advanced','algorithms'].includes(topicById[id]?.area):bootIds.includes(id);
+  const list=lessons.filter(lesson=>relevant(lesson.id)).flatMap(lesson=>lesson.questions.map((q,i)=>({q,id:`${lesson.id}:${i}`,topic:lesson.id})));
+  const coding=exercises.filter(exercise=>exercise.kind==='Лайвкодинг'&&(scope==='all'||scope==='sql'&&exercise.language==='sql'||scope==='python'&&relevant(exercise.topic)));
+  useEffect(()=>{if(!started)return;const timer=setInterval(()=>setSeconds(value=>value+1),1000);return()=>clearInterval(timer)},[started]);
+  const current=list[index];
+  function selectScope(value:typeof scope){setScope(value);setStarted(false);setIndex(0);setSeconds(0)}
+  return <><PageTitle title="Собеседования">Теоретические вопросы и задачи с таймером.</PageTitle><div className="panel"><div className="actions"><Button secondary={scope!=='all'} onClick={()=>selectScope('all')}>Avito DS Bootcamp</Button><Button secondary={scope!=='sql'} onClick={()=>selectScope('sql')}>SQL-собеседование</Button><Button secondary={scope!=='python'} onClick={()=>selectScope('python')}>Python и алгоритмы</Button></div></div><div className="panel interview-banner"><Timer size={34}/><div><h2>{scope==='sql'?'SQL · пробная секция':scope==='python'?'Python · пробная секция':'Avito DS Bootcamp · пробная секция'}</h2><p>{list.length} вопросов из доступных уроков. Отвечай без подсказок, а затем переходи к лайвкодингу.</p></div><Button onClick={()=>{setStarted(!started);if(!started){setIndex(0);setSeconds(0)}}}>{started?'Завершить':'Начать тренировку'}</Button></div>{started&&current&&<section className="panel"><div className="section-heading"><h2>Вопрос {index+1} / {list.length}</h2><span className="status"><Timer size={15}/>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div><p>{topicById[current.topic].title}</p><Quiz key={current.id} question={current.q} id={current.id} progress={progress} onAnswer={(id,ok)=>update(p=>({...p,answers:{...p.answers,[id]:p.answers[id]||ok},mistakes:ok?p.mistakes:{...p.mistakes,[id]:(p.mistakes[id]||0)+1}}))}/><div className="actions"><Button secondary disabled={index===0} onClick={()=>setIndex(i=>i-1)}>Назад</Button><Button onClick={()=>index===list.length-1?setStarted(false):setIndex(i=>i+1)}>{index===list.length-1?'Завершить':'Следующий вопрос'} <ArrowRight size={16}/></Button></div></section>}<section className="panel"><div className="section-heading"><h2>Лайвкодинг</h2><small>{coding.length} задач</small></div>{coding.map(e=><button key={e.id} className="topic-row" onClick={()=>go(`task/${e.id}`)}><span><strong>{e.title}</strong><small>{e.language.toUpperCase()} · {e.difficulty}</small></span><ArrowRight size={18}/></button>)}</section></>;
+}
 type InventoryEntry = { name:string; library:string; topic:string; url:string; description:string; signature:string; kind:string; category:string; version:string };
-type ReferenceEntry = InventoryEntry & { example?:string; authored?:boolean; native?:boolean };
+type ReferenceEntry = InventoryEntry & { example?:string; authored?:boolean; native?:boolean; sqlDataset?:SqlDatasetId; sqlMode?:SqlMode; sqlDialect?:string };
 function ReferencePage({progress,update}:{progress:Progress;update:UpdateProgress}) {
   const [inventory, setInventory] = useState<InventoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -284,16 +361,27 @@ function ReferencePage({progress,update}:{progress:Progress;update:UpdateProgres
   const currentPage = Math.min(page,pageCount-1);
   const change = (fn:()=>void) => { fn(); setPage(0); };
   return <>
-    <PageTitle title="Справочник API">Поиск по функциям, классам, методам и атрибутам Python.</PageTitle>
-    <div className="panel reference-summary"><div><h2>Каталог Python и Backend</h2><p>{inventory.length.toLocaleString('ru-RU')} доступных имён из {new Set(inventory.map(r=>r.library)).size} групп. Изучено тобой {studiedCount.toLocaleString('ru-RU')} из {all.length.toLocaleString('ru-RU')} карточек.</p>{loading&&<small>Загрузка каталога…</small>}{error&&<p role="alert">{error}</p>}</div><div className="actions"><Button secondary={mode!=='all'} onClick={()=>change(()=>setMode('all'))}>Весь каталог</Button><Button secondary={mode!=='authored'} onClick={()=>change(()=>setMode('authored'))}>С подробными примерами</Button><Button secondary={mode!=='studied'} onClick={()=>change(()=>setMode('studied'))}>Изученные</Button><Button secondary={mode!=='unread'} onClick={()=>change(()=>setMode('unread'))}>Не изученные</Button></div></div>
+    <PageTitle title="Справочник API">Поиск по функциям, классам, методам Python и командам SQL.</PageTitle>
+    <div className="panel reference-summary"><div><h2>Каталог Python, Backend и SQL</h2><p>{all.length.toLocaleString('ru-RU')} карточек из {new Set(all.map(r=>r.library)).size} групп. Изучено тобой {studiedCount.toLocaleString('ru-RU')} из {all.length.toLocaleString('ru-RU')} карточек.</p>{loading&&<small>Загрузка каталога…</small>}{error&&<p role="alert">{error}</p>}</div><div className="actions"><Button secondary={mode!=='all'} onClick={()=>change(()=>setMode('all'))}>Весь каталог</Button><Button secondary={mode!=='authored'} onClick={()=>change(()=>setMode('authored'))}>С подробными примерами</Button><Button secondary={mode!=='studied'} onClick={()=>change(()=>setMode('studied'))}>Изученные</Button><Button secondary={mode!=='unread'} onClick={()=>change(()=>setMode('unread'))}>Не изученные</Button></div></div>
     <div className="panel reference-filter-panel"><input className="search-input reference-search" aria-label="Поиск по API" placeholder="Например: DataFrame.merge, str.split, deque" value={query} onChange={e=>change(()=>setQuery(e.target.value))}/><label>Библиотека<select value={library} onChange={e=>change(()=>setLibrary(e.target.value))}><option value="Все">Все библиотеки</option>{[...new Set(all.map(r=>r.library))].sort().map(l=><option key={l}>{l}</option>)}</select></label><label>Тип API<select value={kind} onChange={e=>change(()=>setKind(e.target.value))}><option value="Все">Все типы</option>{[...new Set(all.map(r=>r.kind))].sort().map(k=><option key={k}>{k}</option>)}</select></label></div>
     <div className="section-heading"><h2>Найдено {matching.length.toLocaleString('ru-RU')}</h2><span className="status">Страница {currentPage+1} / {pageCount}</span></div>
-    {matching.slice(currentPage*pageSize,(currentPage+1)*pageSize).map(entry=><details className="panel reference" key={entry.name}><summary><span className="status">{entry.library}</span> <b>{entry.name}</b> {entry.authored&&<span className="status">С примером</span>}{studiedApi.has(entry.name)&&<span className="chapter-tag"><Check size={13}/> Изучено</span>}</summary><div className="reference-details"><div className="reference-meta"><span className="status">{entry.kind}</span>{entry.version&&<span className="status">{entry.version}</span>}<span className="status">{entry.category}</span></div>{entry.signature?<code className="reference-signature">{entry.signature}</code>:<p>Сигнатуру уточни в официальной документации.</p>}{entry.description&&<><small>{entry.authored?'Описание и применение':'Описание из документации объекта (автоматический перевод)'}</small><p>{entry.description}</p></>}{entry.example&&<MarkdownExample code={entry.example} native={entry.native||topicById[entry.topic]?.area==='backend'} backend={topicById[entry.topic]?.area==='backend'}/>}<div className="actions"><a href={entry.url} target="_blank" rel="noreferrer">Документация ↗</a><button className="link" onClick={()=>go(`lesson/${entry.topic}`)}>К уроку</button><Button secondary={studiedApi.has(entry.name)} onClick={()=>update(p=>({...p,studiedApi:p.studiedApi.includes(entry.name)?p.studiedApi.filter(name=>name!==entry.name):[...p.studiedApi,entry.name]}))}>{studiedApi.has(entry.name)?'Снять отметку':'Отметить изученной'}</Button></div></div></details>)}
+    {matching.slice(currentPage*pageSize,(currentPage+1)*pageSize).map(entry=><details className="panel reference" key={entry.name}><summary><span className="status">{entry.library}</span> <b>{entry.name}</b> {entry.authored&&<span className="status">С примером</span>}{studiedApi.has(entry.name)&&<span className="chapter-tag"><Check size={13}/> Изучено</span>}</summary><div className="reference-details"><div className="reference-meta"><span className="status">{entry.kind}</span>{entry.version&&<span className="status">{entry.version}</span>}<span className="status">{entry.category}</span></div>{entry.signature?<code className="reference-signature">{entry.signature}</code>:<p>Сигнатуру уточни в официальной документации.</p>}{entry.description&&<><small>{entry.authored?'Описание и применение':'Описание из документации объекта (автоматический перевод)'}</small><p>{entry.description}</p></>}{entry.example&&(entry.sqlDataset?<SqlExample code={entry.example} dataset={entry.sqlDataset} mode={entry.sqlMode??'query'}/>:entry.sqlDialect?<div className="markdown-example"><div className="example-bar">{entry.sqlDialect}</div><pre>{entry.example}</pre></div>:<MarkdownExample code={entry.example} native={entry.native||topicById[entry.topic]?.area==='backend'} backend={topicById[entry.topic]?.area==='backend'}/>)}<div className="actions"><a href={entry.url} target="_blank" rel="noreferrer">Документация ↗</a><button className="link" onClick={()=>go(`lesson/${entry.topic}`)}>К уроку</button><Button secondary={studiedApi.has(entry.name)} onClick={()=>update(p=>({...p,studiedApi:p.studiedApi.includes(entry.name)?p.studiedApi.filter(name=>name!==entry.name):[...p.studiedApi,entry.name]}))}>{studiedApi.has(entry.name)?'Снять отметку':'Отметить изученной'}</Button></div></div></details>)}
     {!loading&&!matching.length&&<div className="panel"><p>По выбранным условиям ничего не найдено.</p></div>}
     <div className="section-controls"><Button secondary disabled={currentPage===0} onClick={()=>{setPage(currentPage-1);window.scrollTo(0,0)}}><ArrowLeft size={16}/> Предыдущая</Button><Button secondary disabled={currentPage+1>=pageCount} onClick={()=>{setPage(currentPage+1);window.scrollTo(0,0)}}>Следующая <ArrowRight size={16}/></Button></div>
   </>;
 }
 function ProgressPage({progress,update}:{progress:Progress;update:(fn:(p:Progress)=>Progress)=>void}) { const file=useRef<HTMLInputElement>(null),[message,setMessage]=useState('');function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='devpath-progress.json';a.click();URL.revokeObjectURL(url);}async function upload(e:React.ChangeEvent<HTMLInputElement>){try{const selected=e.target.files?.[0];if(selected){const data=validateProgress(JSON.parse(await selected.text()));update(()=>data);setMessage('Прогресс восстановлен.')}}catch(error){setMessage(String(error));}finally{e.target.value='';}}return <><PageTitle title="Мой прогресс">Обзор освоенных тем, практики и результатов.</PageTitle><div className="stats-grid"><div className="stat"><Braces/><span><b>{progress.studiedApi.length}</b><small>Изучено API</small></span></div><div className="stat"><BookOpen/><span><b>{progress.studied.length}</b><small>Изучено тем</small></span></div><div className="stat"><Code2/><span><b>{progress.solved.length}</b><small>Решено задач</small></span></div><div className="stat"><Check/><span><b>{Object.values(progress.answers).filter(Boolean).length}</b><small>Верных ответов</small></span></div></div><section className="panel"><h2>По направлениям</h2>{areas.map(a=>{const total=topics.filter(t=>t.area===a.id),done=total.filter(t=>progress.studied.includes(t.id)).length;return <div className="progress-row" key={a.id}><span>{a.title}</span><Meter value={pct(done,total.length)}/><small>{done}/{total.length}</small></div>})}</section><section className="panel"><h2>Повторение ошибок</h2>{Object.keys(progress.mistakes).length?Object.keys(progress.mistakes).map(id=><button className="topic-row" key={id} onClick={()=>go(`lesson/${id.split(':')[0]}`)}><span>{topicById[id.split(':')[0]]?.title||id}</span><span>{progress.mistakes[id]} ошибок</span></button>):<p>После выполнения заданий здесь появятся темы для повторения.</p>}</section><section className="panel"><h2>Резервная копия</h2><p>Прогресс сохраняется в этом браузере. Экспортируй файл, чтобы перенести данные или сохранить копию.</p><div className="actions"><Button onClick={download}><Download size={17}/> Экспорт</Button><Button secondary onClick={()=>file.current?.click()}><Upload size={17}/> Импорт</Button><input type="file" accept="application/json,.json" hidden ref={file} onChange={upload}/></div>{message&&<p role="status">{message}</p>}</section></>}
+
+function Sandbox({progress,update}:{progress:Progress;update:UpdateProgress}) {
+  const [language,setLanguage]=useState<'python'|'sql'>('python');
+  const [dataset,setDataset]=useState<SqlDatasetId>('market');
+  const [mode,setMode]=useState<SqlMode>('query');
+  const [preview,setPreview]=useState('');
+  const draftKey=language==='python'?'sandbox':`sandbox:sql:${dataset}:${mode}`;
+  const firstTable=sqlDatasets[dataset].tables[0]?.name;
+  const initial=language==='python'?'# Python 3.14\nprint("Hello, DevPath!")':mode==='script'?'-- Напиши SQL-скрипт\n':firstTable?`SELECT * FROM ${firstTable} LIMIT 10;`:'SELECT 1;';
+  return <><PageTitle title="Песочница">Свободные эксперименты с Python и SQL в браузере.</PageTitle><div className="panel"><div className="actions sandbox-controls"><Button secondary={language!=='python'} onClick={()=>setLanguage('python')}>Python</Button><Button secondary={language!=='sql'} onClick={()=>setLanguage('sql')}>SQL</Button>{language==='sql'&&<><label>Данные<select value={dataset} onChange={event=>setDataset(event.target.value as SqlDatasetId)}>{Object.entries(sqlDatasets).map(([id,item])=><option key={id} value={id}>{item.title}</option>)}</select></label><label>Режим<select value={mode} onChange={event=>setMode(event.target.value as SqlMode)}><option value="query">Запрос</option><option value="script">SQL-скрипт</option></select></label></>}</div>{language==='sql'&&<><SqlDataPanel dataset={dataset}/>{mode==='script'&&<label className="sql-preview-label">Запрос показа результата после скрипта (необязательно)<input value={preview} onChange={event=>setPreview(event.target.value)} placeholder="SELECT * FROM table_name ORDER BY id"/></label>}</>}<CodeEditor key={draftKey} initial={initial} language={language} sqlDataset={dataset} sqlMode={mode} sqlPreview={mode==='script'?preview.trim()||undefined:undefined} draft={progress.drafts[draftKey]} onDraft={value=>update(p=>({...p,drafts:{...p.drafts,[draftKey]:value}}))}/><p className="note">При первом запуске требуется интернет для загрузки среды Pyodide.</p></div></>;
+}
 
 function App() {
   const [route, setRoute] = useState(getRoute);
@@ -325,7 +413,7 @@ function App() {
     case 'task': content = <TaskPage id={arg} progress={progress} update={update}/>; break;
     case 'interview': content = <Interview progress={progress} update={update}/>; break;
     case 'reference': content = <ReferencePage progress={progress} update={update}/>; break;
-    case 'sandbox': content = <><PageTitle title="Песочница">Свободные эксперименты с Python в браузере.</PageTitle><div className="panel"><CodeEditor initial={'# Python 3.14\nprint("Hello, DevPath!")'} draft={progress.drafts.sandbox} onDraft={v=>update(p=>({...p,drafts:{...p.drafts,sandbox:v}}))}/><p className="note">При первом запуске требуется интернет для загрузки среды Pyodide.</p></div></>; break;
+    case 'sandbox': content = <Sandbox progress={progress} update={update}/>; break;
     case 'progress': content = <ProgressPage progress={progress} update={update}/>; break;
     default: content = <Dashboard progress={progress}/>;
   }

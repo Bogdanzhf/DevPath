@@ -10,7 +10,36 @@ export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'http-clients') return <DeadlineExperiment/>;
   if (topic === 'backend-cache') return <TokenBucketExperiment/>;
   if (topic === 'backend-production') return <PoolBudgetExperiment/>;
+  if (topic === 'sql-joins') return <JoinExperiment/>;
+  if (topic === 'sql-window-advanced') return <WindowFrameExperiment/>;
+  if (topic === 'sql-analytics') return <RetentionExperiment/>;
   return null;
+}
+
+function JoinExperiment() {
+  const [items,setItems]=useState(2);
+  const [payments,setPayments]=useState(3);
+  const [outer,setOuter]=useState(true);
+  const rows=outer?Math.max(1,items)*Math.max(1,payments):items*payments;
+  return <section className="experiment"><h3>Кардинальность JOIN: один заказ, два факта</h3><p>Заказ на 1 000 копеек связан с позициями и попытками платежа. Измени количество строк справа и вид соединения.</p><div className="experiment-controls"><label>Позиции <b>{items}</b><input type="range" min="0" max="5" value={items} onChange={event=>setItems(Number(event.target.value))}/></label><label>Платежи <b>{payments}</b><input type="range" min="0" max="5" value={payments} onChange={event=>setPayments(Number(event.target.value))}/></label></div><div className="actions"><button className={`chip ${outer?'active':''}`} aria-pressed={outer} onClick={()=>setOuter(true)}>LEFT JOIN</button><button className={`chip ${!outer?'active':''}`} aria-pressed={!outer} onClick={()=>setOuter(false)}>INNER JOIN</button></div><div className="sql-join-model"><div><b>orders</b><span>Заказ 101 · 1 000</span></div><div><b>order_items</b>{Array.from({length:items},(_,i)=><span key={i}>Позиция {i+1}</span>)}{items===0&&<small>Нет строк</small>}</div><div><b>payments</b>{Array.from({length:payments},(_,i)=><span key={i}>Платёж {i+1}</span>)}{payments===0&&<small>Нет строк</small>}</div></div><div className="experiment-result"><span>Строк после JOIN <b>{rows}</b></span><span>SUM(order.amount) <b>{rows?rows*1000:'NULL'}</b></span><span>Исходная сумма <b>1000</b></span></div><p>Агрегируй каждый факт по order_id до соединения, чтобы избежать fan-out при расчёте суммы.</p></section>;
+}
+
+function WindowFrameExperiment() {
+  const data=[{day:1,value:20},{day:1,value:30},{day:2,value:40},{day:4,value:10},{day:4,value:60},{day:5,value:25},{day:7,value:50}];
+  const [current,setCurrent]=useState(3);
+  const [width,setWidth]=useState(2);
+  const [mode,setMode]=useState<'rows'|'range'>('rows');
+  const included=data.map((row,index)=>mode==='rows'?index>=current-width&&index<=current:row.day>=data[current].day-width&&row.day<=data[current].day);
+  const total=data.reduce((sum,row,index)=>sum+(included[index]?row.value:0),0);
+  return <section className="experiment"><h3>Как работает оконная рамка</h3><p>ORDER BY day; для ROWS используем также позицию строки как tie-breaker. RANGE сравнивает значения дня и включает строки peers.</p><div className="experiment-controls"><label>Текущая строка <b>{current+1}</b><input type="range" min="0" max={data.length-1} value={current} onChange={event=>setCurrent(Number(event.target.value))}/></label><label>PRECEDING <b>{width}</b><input type="range" min="0" max="4" value={width} onChange={event=>setWidth(Number(event.target.value))}/></label></div><div className="actions"><button className="chip" aria-pressed={mode==='rows'} onClick={()=>setMode('rows')}>ROWS</button><button className="chip" aria-pressed={mode==='range'} onClick={()=>setMode('range')}>RANGE</button></div><div className="sql-window-model">{data.map((row,index)=><div key={index} className={`${included[index]?'included':''} ${index===current?'current':''}`}><small>День {row.day}</small><b>{row.value}</b></div>)}</div><div className="experiment-result"><span>Строк в рамке <b>{included.filter(Boolean).length}</b></span><span>SUM(value) <b>{total}</b></span></div><pre className="solution">{`${mode.toUpperCase()} BETWEEN ${width} PRECEDING AND CURRENT ROW`}</pre></section>;
+}
+
+function RetentionExperiment() {
+  const [size,setSize]=useState(20);
+  const [month1,setMonth1]=useState(9);
+  const [month2,setMonth2]=useState(4);
+  const counts=[size,Math.min(month1,size),Math.min(month2,size)];
+  return <section className="experiment"><h3>Retention и размер когорты</h3><p>Условная январская когорта, три наблюдаемых периода. Изменяй число зарегистрированных и вернувшихся пользователей. Знаменатель остаётся размером исходной когорты.</p><div className="experiment-controls"><label>Размер когорты <b>{size}</b><input type="range" min="5" max="30" value={size} onChange={e=>setSize(Number(e.target.value))}/></label><label>Активных через 1 месяц <b>{counts[1]}</b><input type="range" min="0" max={size} value={counts[1]} onChange={e=>setMonth1(Number(e.target.value))}/></label><label>Активных через 2 месяца <b>{counts[2]}</b><input type="range" min="0" max={size} value={counts[2]} onChange={e=>setMonth2(Number(e.target.value))}/></label></div><div className="sql-retention-model">{counts.map((count,i)=><div key={i}><span>Месяц {i}</span><div className="sql-retention-track"><div style={{width:`${count/size*100}%`}}/></div><b>{count} / {size} · {(100*count/size).toFixed(1)}%</b></div>)}</div></section>;
 }
 
 function DeadlineExperiment() {

@@ -1,7 +1,9 @@
 import { backendReference } from './content/backend/reference';
+import { sqlReference } from './content/sql/reference';
 
 export const reference = [
   ...backendReference,
+  ...sqlReference,
   { library:'heapq', name:'heapq.heapify', signature:'heapify(x)', description:'Преобразует список в min-heap на месте за O(n). На вершине находится наименьший элемент.', example:'import heapq\na=[8,2,5,1]\nheapq.heapify(a)\nprint(heapq.heappop(a))', url:'https://docs.python.org/3.14/library/heapq.html#heapq.heapify', topic:'heaps' },
   { library:'heapq', name:'heapq.heappushpop', signature:'heappushpop(heap, item)', description:'Добавляет элемент и возвращает наименьший из объединения кучи и добавляемого элемента. Полезно при поддержании top-k.', example:'from heapq import heapify, heappushpop\na=[3,5,8]\nheapify(a)\nprint(heappushpop(a,7),a)', url:'https://docs.python.org/3.14/library/heapq.html#heapq.heappushpop', topic:'heaps' },
   { library:'heapq', name:'heapq.heapreplace', signature:'heapreplace(heap, item)', description:'Удаляет текущий минимум и добавляет новый элемент. Требует непустую кучу.', example:'from heapq import heapreplace\na=[3,5,8]\nprint(heapreplace(a,1),a)', url:'https://docs.python.org/3.14/library/heapq.html#heapq.heapreplace', topic:'heaps' },

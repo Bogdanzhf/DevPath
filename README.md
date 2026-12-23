@@ -2,7 +2,7 @@
 
 Русскоязычная платформа персонального обучения Python, Backend, Data Science и ML. Автор — [Bogdanzhf](https://github.com/Bogdanzhf). Доступны учебная карта, приоритетный маршрут Avito DS Bootcamp, уроки, практика Python и SQL, пробное интервью, справочник и локальное сохранение прогресса.
 
-Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены четыре главы — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md) и [Backend-разработка](docs/backend.md).
+Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены пять глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md) и [SQL](docs/sql.md).
 
 ## Запуск
 
@@ -38,6 +38,8 @@ Workflow `.github/workflows/pages.yml` проверяет тесты, собир
 - `src/content/advanced-python/` — разделы, задачи и лабораторные Advanced Python.
 - `src/content/algorithms/` — теория, вопросы, задачи на лайвкодинг, разборы сложности и алгоритмические лабораторные работы.
 - `src/content/backend/` — учебные материалы, интеграционные задания и лабораторные, индекс и карточки API Backend.
+- `src/content/sql/` — учебные материалы SQL, реляционные наборы данных, задания, лабораторные и справочник команд.
+- `public/sql-runner.py` — общий исполнитель SQLite для браузера и автоматических проверок CPython.
 - `labs/backend/` — воспроизводимая локальная среда Poetry для Backend.
 - `src/local-execution.ts` — формирование задания для локального CPython и проверка соответствия отчёта текущему заданию и решению.
 - `tools/` — воспроизводимый импорт конспектов, генерация индексов API из зафиксированных Python-окружений и локализация описаний.

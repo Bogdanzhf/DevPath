@@ -10,9 +10,33 @@ import { algorithmLabGuides } from './content/algorithms/exercises';
 import { backendDetails } from './content/backend';
 import { backendLabGuides } from './content/backend/exercises';
 import backendInventory from './content/backend/api.json';
+import { sqlDetails } from './content/sql';
+import { sqlExercises, sqlLabGuides } from './content/sql/exercises';
+import { sqlDatasets, sqlDatasetVariants } from './content/sql/datasets';
+import { sqlReference } from './content/sql/reference';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
+  it('SQL содержит подробные занятия, проверяемые задачи на нескольких наборах и лабораторные',()=>{
+    for (const topic of topics.filter(t=>t.area==='sql')) {
+      const detail=sqlDetails[topic.id];
+      expect(detail.sections.length).toBeGreaterThanOrEqual(5);
+      expect(detail.questions.length).toBeGreaterThanOrEqual(5);
+      expect(sqlExercises.filter(task=>task.topic===topic.id).length).toBeGreaterThanOrEqual(3);
+    }
+    for(const exercise of sqlExercises) {
+      expect(exercise.sqlDataset&&sqlDatasets[exercise.sqlDataset]).toBeTruthy();
+      const {cases}=JSON.parse(exercise.tests);
+      expect(cases.length).toBeGreaterThanOrEqual(exercise.sqlDataset==='empty'?1:2);
+      for(const test of cases) {
+        if(test.variant)expect(sqlDatasetVariants(exercise.sqlDataset!)[test.variant]).toBeTruthy();
+        expect(exercise.sqlMode==='script'?test.checks.length>0:Array.isArray(test.expected)).toBe(true);
+      }
+    }
+    for(const id of Object.keys(sqlLabGuides)) expect(sqlExercises.find(exercise=>exercise.id===id)?.kind).toBe('Лабораторная');
+    expect(new Set(sqlReference.map(entry=>entry.name)).size).toBe(sqlReference.length);
+    expect(sqlReference.every(entry=>sqlDetails[entry.topic]&&entry.example)).toBe(true);
+  });
   it('Backend содержит подробные занятия, проверяемые задачи и реальные локальные лабораторные',()=>{
     for (const topic of topics.filter(t=>t.area==='backend')) {
       const detail=backendDetails[topic.id];

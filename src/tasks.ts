@@ -2,15 +2,14 @@ import { coreExercises } from './content/python-core/exercises';
 import { advancedExercises } from './content/advanced-python/exercises';
 import { algorithmExercises } from './content/algorithms/exercises';
 import { backendExercises } from './content/backend/exercises';
+import { sqlExercises } from './content/sql/exercises';
+import { sqlDatasetSchema, type SqlDatasetId, type SqlMode } from './content/sql/datasets';
 
-export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; environment?: 'native'; profile?: 'backend'; prompt: string; starter: string; tests: string; hint: string; solution: string; analysis?: string };
+export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; environment?: 'native'; profile?: 'backend'; sqlDataset?:SqlDatasetId; sqlMode?:SqlMode; sqlPreview?:string; prompt: string; starter: string; tests: string; hint: string; solution: string; analysis?: string };
 
 const python = (id: string, topic: string, title: string, difficulty: Exercise['difficulty'], kind: Exercise['kind'], prompt: string, starter: string, tests: string, hint: string, solution: string): Exercise => ({ id, topic, title, difficulty, kind, prompt, starter, tests, hint, solution, language: 'python' });
 const sql = (id: string, topic: string, title: string, prompt: string, expected: unknown[][], solution: string): Exercise => ({ id, topic, title, difficulty: 'Средняя', kind: 'Рабочая', language: 'sql', prompt, starter: 'SELECT ', tests: JSON.stringify(expected), hint: 'Используй указанные таблицы и требуемый ORDER BY. Проверь NULL и дубликаты.', solution });
-export const sqlSchema = `CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
-CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, amount INTEGER, status TEXT);
-INSERT INTO users VALUES (1,'Анна'),(2,'Иван'),(3,'Олег'),(4,'Маша');
-INSERT INTO orders VALUES (1,1,100,'paid'),(2,1,200,'paid'),(3,2,70,'cancelled'),(4,2,150,'paid'),(5,1,50,'pending'),(6,4,50,'paid');`;
+export const sqlSchema = sqlDatasetSchema('legacy');
 export const exercises: Exercise[] = [
   python('dedup','collections','Уникальные события','Базовая','Рабочая','В сервис поступают идентификаторы событий. Верни список уникальных ID в порядке первого появления. Вход не меняй.','def unique_events(events):\n    # твой код\n    pass','assert unique_events([3,1,3,2,1]) == [3,1,2]\nassert unique_events([]) == []\nassert unique_events([7,7]) == [7]\na=[1,2,1]; unique_events(a); assert a==[1,2,1]','Храни множество уже обработанных идентификаторов.','def unique_events(events):\n    return list(dict.fromkeys(events))'),
   python('freq','collections','Самая частая категория','Базовая','Учебная','Верни наиболее частое значение в списке строк. При равной частоте выбери лексикографически меньшее. Если список пуст, верни None.','def top_category(values):\n    pass','assert top_category(["b","b","a"]) == "b"\nassert top_category(["b","a"]) == "a"\nassert top_category([]) is None','Counter считает частоты. Для детерминированности можно использовать min с ключом.','from collections import Counter\ndef top_category(values):\n    if not values:\n        return None\n    c = Counter(values)\n    return min(c, key=lambda x: (-c[x], x))'),
@@ -29,4 +28,5 @@ export const exercises: Exercise[] = [
   ...advancedExercises,
   ...algorithmExercises,
   ...backendExercises,
+  ...sqlExercises,
 ];
