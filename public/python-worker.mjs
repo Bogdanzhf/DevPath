@@ -1,6 +1,6 @@
 let runtimePromise;
 let sqlSourcePromise;
-const indexURL = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const indexURL = new URL('./pyodide/', import.meta.url).href;
 
 async function getRuntime() {
   if (!runtimePromise) {

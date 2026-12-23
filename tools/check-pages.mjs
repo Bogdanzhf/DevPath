@@ -4,7 +4,7 @@ import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.py':'text/plain; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.py':'text/plain; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.wasm':'application/wasm','.zip':'application/zip'};
 
 // Mimic a GitHub Pages project site: only static files at a non-root prefix.
 export async function servePages(prefix='/DevPath/') {
@@ -51,6 +51,20 @@ async function checkPages() {
     }
     const worker=await (await get('python-worker.mjs')).text();
     if(!worker.includes('sql-runner.py'))throw Error('SQL worker resource reference missing');
+    for (const name of ['pyodide.mjs','pyodide.asm.mjs','pyodide.asm.wasm','python_stdlib.zip']) {
+      const resource = await get(`pyodide/${name}`);
+      await resource.arrayBuffer();
+    }
+    const lock=await (await get('pyodide/pyodide-lock.json')).json();
+    for (const name of ['numpy','pandas']) {
+      if(lock.packages[name].file_name.startsWith('https://'))throw Error(`Package ${name} is missing from static distribution`);
+    }
+    for (const pkg of Object.values(lock.packages)) {
+      if (!pkg.file_name.startsWith('https://')) {
+        const resource=await get(`pyodide/${pkg.file_name}`);
+        await resource.arrayBuffer();
+      }
+    }
     const sql=await (await get('sql-runner.py')).text();
     if(!sql.includes('execute_sql'))throw Error('SQL runner missing');
     // Hash navigation needs no server route rewrite, even for an individual lesson.
