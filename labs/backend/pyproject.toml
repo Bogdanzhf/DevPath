@@ -1,0 +1,25 @@
+[project]
+name = "devpath-backend-labs"
+version = "0.1.0"
+description = "Практические задания DevPath по Backend"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi>=0.141,<0.142",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2,<3",
+    "uvicorn>=0.52,<0.53",
+    "httpx>=0.28,<0.29",
+    "requests>=2.32,<3",
+    "aiohttp>=3.12,<4",
+    "grpcio>=1.78,<2",
+    "grpcio-tools>=1.78,<2",
+    "python-multipart>=0.0.20,<1",
+    "sqlalchemy>=2.0,<2.1",
+    "aiosqlite>=0.20,<1",
+    "pyjwt>=2.10,<3",
+    "pwdlib[argon2]>=0.2,<1",
+    "pytest>=8.4,<10",
+]
+
+[tool.poetry]
+package-mode = false

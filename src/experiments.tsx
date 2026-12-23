@@ -7,7 +7,52 @@ export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'complexity') return <ComplexityExperiment/>;
   if (topic === 'search') return <BinarySearchExperiment/>;
   if (topic === 'graphs') return <BreadthFirstExperiment/>;
+  if (topic === 'http-clients') return <DeadlineExperiment/>;
+  if (topic === 'backend-cache') return <TokenBucketExperiment/>;
+  if (topic === 'backend-production') return <PoolBudgetExperiment/>;
   return null;
+}
+
+function DeadlineExperiment() {
+  const [budget,setBudget]=useState(900);
+  const [latency,setLatency]=useState(240);
+  const [attempts,setAttempts]=useState(3);
+  const segments:{name:string;start:number;duration:number;kind:string}[]=[];
+  let time=0,success=false;
+  for(let attempt=0;attempt<attempts&&time<budget;attempt++){
+    const duration=Math.min(latency,budget-time);
+    segments.push({name:`Запрос ${attempt+1}`,start:time,duration,kind:attempt===2&&duration===latency?'success':'failed'});
+    time+=duration;
+    if(duration===latency&&attempt===2){success=true;break;}
+    if(attempt<attempts-1&&time<budget){
+      const delay=Math.min(100*2**attempt,budget-time);
+      segments.push({name:'Backoff',start:time,duration:delay,kind:'wait'});time+=delay;
+    }
+  }
+  return <section className="experiment"><h3>Дедлайн и повторные запросы</h3><p>Модель: первые два запроса завершаются 503, третий успешен, если осталось время. Backoff составляет 100 и 200 мс. Меняй общий deadline и длительность обращения.</p><div className="experiment-controls"><label>Общий бюджет <b>{budget} мс</b><input type="range" min="200" max="2000" step="50" value={budget} onChange={event=>setBudget(Number(event.target.value))}/></label><label>Одна попытка <b>{latency} мс</b><input type="range" min="100" max="800" step="20" value={latency} onChange={event=>setLatency(Number(event.target.value))}/></label><label>Лимит попыток <b>{attempts}</b><input type="range" min="1" max="3" value={attempts} onChange={event=>setAttempts(Number(event.target.value))}/></label></div><div className="deadline-track" aria-label="Распределение общего бюджета">{segments.map((segment,index)=><div key={index} className={`deadline-segment ${segment.kind}`} title={`${segment.name}: ${segment.duration} мс`} style={{left:`${segment.start/budget*100}%`,width:`${segment.duration/budget*100}%`}}>{segment.name}</div>)}</div><div className="experiment-result"><span>Израсходовано <b>{time} мс</b></span><span>Результат <b>{success?'Успех':'Отказ или дедлайн'}</b></span></div></section>;
+}
+
+function TokenBucketExperiment() {
+  const [capacity,setCapacity]=useState(3);
+  const [rate,setRate]=useState(2);
+  const [interval,setInterval]=useState(0.25);
+  let tokens=capacity;
+  const requests=Array.from({length:12},(_,i)=>{
+    if(i>0)tokens=Math.min(capacity,tokens+rate*interval);
+    const accepted=tokens>=1;
+    if(accepted)tokens-=1;
+    return {time:i*interval,accepted,tokens};
+  });
+  return <section className="experiment"><h3>Token bucket при всплеске запросов</h3><p>Изначально бак полон. Каждый запрос тратит один токен, между запросами токены пополняются. Красная ячейка означает ответ 429.</p><div className="experiment-controls"><label>Ёмкость <b>{capacity}</b><input type="range" min="1" max="6" value={capacity} onChange={event=>setCapacity(Number(event.target.value))}/></label><label>Пополнение в секунду <b>{rate}</b><input type="range" min="1" max="8" value={rate} onChange={event=>setRate(Number(event.target.value))}/></label><label>Интервал <b>{interval.toFixed(2)} с</b><input type="range" min="0.05" max="1" step="0.05" value={interval} onChange={event=>setInterval(Number(event.target.value))}/></label></div><div className="bucket-requests">{requests.map((request,index)=><div key={index} className={request.accepted?'accepted':'rejected'}><small>{request.time.toFixed(2)} с</small><b>{request.accepted?'200':'429'}</b><small>{request.tokens.toFixed(1)} ток.</small></div>)}</div><div className="experiment-result"><span>Принято <b>{requests.filter(request=>request.accepted).length}</b></span><span>Отклонено <b>{requests.filter(request=>!request.accepted).length}</b></span></div></section>;
+}
+
+function PoolBudgetExperiment() {
+  const [workers,setWorkers]=useState(4);
+  const [replicas,setReplicas]=useState(2);
+  const [pool,setPool]=useState(10);
+  const overflow=2,remaining=100-20;
+  const connections=workers*replicas*(pool+overflow);
+  return <section className="experiment"><h3>Сколько соединений БД откроет сервис?</h3><p>База допускает 100 соединений, 20 оставлены для миграций/других сервисов. Каждый процесс допускает pool_size + 2 дополнительных соединения.</p><div className="experiment-controls"><label>Workers <b>{workers}</b><input type="range" min="1" max="10" value={workers} onChange={event=>setWorkers(Number(event.target.value))}/></label><label>Реплики <b>{replicas}</b><input type="range" min="1" max="5" value={replicas} onChange={event=>setReplicas(Number(event.target.value))}/></label><label>Pool size <b>{pool}</b><input type="range" min="1" max="25" value={pool} onChange={event=>setPool(Number(event.target.value))}/></label></div><div className="capacity-track"><div style={{width:`${Math.min(100,connections/remaining*100)}%`,background:connections>remaining?'var(--bad)':'var(--accent)'}}/></div><div className="experiment-result"><span>Максимум соединений <b>{connections} / {remaining}</b></span><span>Бюджет <b>{connections>remaining?'Превышен':'Достаточен'}</b></span></div></section>;
 }
 
 function ComplexityExperiment() {

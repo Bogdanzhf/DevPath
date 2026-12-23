@@ -142,12 +142,28 @@ def generate() -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=Path('src/content/python-core/api.json'))
+    parser.add_argument('--raw', action='store_true', help='Export original public docstrings for local translation.')
     args = parser.parse_args()
     if sys.version_info[:2] != (3, 14):
         parser.error('Use the Python 3.14 interpreter to generate this curriculum inventory.')
     data = generate()
+    if not args.raw:
+        localize(data)
     args.output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'{len(data)} API members in {len({item["library"] for item in data})} groups')
+
+
+def localize(entries: list[dict]) -> None:
+    path = Path(__file__).with_name('api_translations.json')
+    translations = json.loads(path.read_text(encoding='utf-8'))
+    for entry in entries:
+        source = entry['description']
+        if source:
+            if source not in translations:
+                raise ValueError(f'Нет русского перевода для {entry["name"]}. Сначала обновите словарь переводов.')
+            entry['description'] = translations[source]
+        else:
+            entry['description'] = 'У объекта нет собственного текстового описания. Сигнатура и ссылка помогают уточнить его назначение.'
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, Braces, Brain, ChartNoAxesCombined, Check, ChevronRight, CircleCheck, Code2, Compass, Database, Download, FileCode2, GitBranch, Layers, ListChecks, Menu, Moon, Network, Play, Search, Server, Sigma, Sparkles, Sun, Terminal, Timer, Upload, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -13,6 +13,9 @@ import { lessonDetails, loadLessonSections, type LessonSection } from './content
 import { coreLabGuides } from './content/python-core/exercises';
 import { advancedLabGuides } from './content/advanced-python/exercises';
 import { algorithmLabGuides } from './content/algorithms/exercises';
+import { backendLabGuides } from './content/backend/exercises';
+import backendProject from '../labs/backend/pyproject.toml?raw';
+import backendLock from '../labs/backend/poetry.lock?raw';
 import { createLocalTaskScript, validateLocalTaskReport } from './local-execution';
 import './styles.css';
 
@@ -32,11 +35,16 @@ function downloadText(filename:string, text:string, contentType='text/plain;char
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-function MarkdownExample({ code, native, version='3.14' }: { code: string; native?:boolean; version?:string }) {
+function BackendEnvironmentSetup() {
+  return <details className="backend-environment"><summary>Учебная среда Backend · Poetry и Python 3.14</summary><p>Создай отдельную папку, скачай оба файла конфигурации в неё, затем внутри этой папки выполни команды. Помещай скачанные задания и примеры рядом с pyproject.toml.</p><div className="actions"><Button secondary onClick={()=>downloadText('pyproject.toml',backendProject)}><Download size={15}/> pyproject.toml</Button><Button secondary onClick={()=>downloadText('poetry.lock',backendLock)}><Download size={15}/> poetry.lock</Button></div><pre className="solution">poetry install{'\n'}poetry run python --version</pre><p>Обычный пример запускай командой <code>poetry run python main.py</code>. Для ASGI-примера с переменной app сохрани файл main.py и запусти <code>poetry run uvicorn main:app --reload</code>. Документация доступна по http://127.0.0.1:8000/docs.</p></details>;
+}
+
+function MarkdownExample({ code, native, version='3.14', backend=false }: { code: string; native?:boolean; version?:string; backend?:boolean }) {
   const [open, setOpen] = useState(false);
   return <div className="markdown-example">
-    <div className="example-bar"><span>{native?`Локальный Python ${version}`:'Python'}</span>{native?<button className="link" onClick={()=>downloadText(`example-python${version.replace('.','')}.py`,code+'\n')}>Скачать .py</button>:<button className="link" onClick={() => setOpen(v => !v)}>{open ? 'Свернуть редактор' : 'Открыть в редакторе'}</button>}</div>
+    <div className="example-bar"><span>{backend?'Backend · Poetry':native?`Локальный Python ${version}`:'Python'}</span>{native?<button className="link" onClick={()=>downloadText(backend?'main.py':`example-python${version.replace('.','')}.py`,code+'\n')}>Скачать .py</button>:<button className="link" onClick={() => setOpen(v => !v)}>{open ? 'Свернуть редактор' : 'Открыть в редакторе'}</button>}</div>
     {open&&!native ? <CodeEditor initial={code}/> : <pre>{code}</pre>}
+    {backend&&<BackendEnvironmentSetup/>}
   </div>;
 }
 
@@ -47,8 +55,8 @@ function TheoryMarkdown({ markdown }: {markdown:string}) {
       if (React.isValidElement<{className?:string;children?:React.ReactNode}>(code) && code.props.className === 'language-python') {
         return <MarkdownExample code={String(code.props.children ?? '').replace(/\n$/, '')}/>;
       }
-      if (React.isValidElement<{className?:string;children?:React.ReactNode}>(code) && ['language-python-local','language-python315'].includes(code.props.className||'')) {
-        return <MarkdownExample native version={code.props.className==='language-python315'?'3.15':'3.14'} code={String(code.props.children ?? '').replace(/\n$/, '')}/>;
+      if (React.isValidElement<{className?:string;children?:React.ReactNode}>(code) && ['language-python-local','language-python315','language-python-backend'].includes(code.props.className||'')) {
+        return <MarkdownExample native backend={code.props.className==='language-python-backend'} version={code.props.className==='language-python315'?'3.15':'3.14'} code={String(code.props.children ?? '').replace(/\n$/, '')}/>;
       }
       return <pre>{children}</pre>;
     },
@@ -109,7 +117,7 @@ function TopicRow({ topic, progress }: {topic:Topic;progress:Progress}) {
 function Dashboard({ progress }: {progress:Progress}) {
   const completed = bootIds.filter(id=>progress.studied.includes(id)).length;
   const next = bootIds.find(id=>lessonById[id]&&!progress.studied.includes(id)) || bootIds[0];
-  return <><PageTitle title="Твоя траектория">Системное развитие в Python, Backend и Data Science.</PageTitle><section className="hero"><div className="hero-main"><div className="hero-label"><Brain size={16}/> ПРИОРИТЕТНЫЙ МАРШРУТ</div><h2>Подготовка<br/>к Avito DS Bootcamp</h2><p>Classic ML + LLM. Python, математический фундамент, задачи на кодинг и теория машинного обучения.</p><div className="actions"><Button onClick={()=>go('roadmaps/bootcamp')}>Открыть маршрут <ArrowRight size={17}/></Button><Button secondary onClick={()=>go(`lesson/${next}`)}>Продолжить урок</Button></div></div><div className="hero-progress"><div className="orbit"><span>{pct(completed,bootIds.length)}<small>%</small></span><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" strokeWidth="6" opacity=".17"/><circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" strokeWidth="6" strokeDasharray={`${pct(completed,bootIds.length)*3.33} 333`} strokeLinecap="round" transform="rotate(-90 60 60)"/></svg></div><strong>{completed} из {bootIds.length} тем</strong><small>План на 2 часа в день</small></div></section><div className="stats-grid"><div className="stat"><BookOpen/><span><b>{progress.studied.length}</b><small>Изучено тем</small></span></div><div className="stat"><Code2/><span><b>{progress.solved.length}</b><small>Решено задач</small></span></div><div className="stat"><ListChecks/><span><b>{Object.values(progress.answers).filter(Boolean).length}</b><small>Верных ответов</small></span></div></div><div className="section-heading"><h2>Направления обучения</h2><button className="link" onClick={()=>go('learn')}>Все направления <ArrowRight size={16}/></button></div><div className="area-grid">{areas.map(a=>{const Icon=icons[a.icon];const list=topics.filter(t=>t.area===a.id);const study=list.filter(t=>progress.studied.includes(t.id)).length;return <button key={a.id} className="area-card" onClick={()=>go(`learn/${a.id}`)}><div className={`area-icon ${a.id}`}><Icon size={22}/></div><strong>{a.title}</strong><p>{a.description}</p><div className="area-bottom"><small>{study} / {list.length} тем</small><ArrowRight size={16}/></div><Meter value={pct(study,list.length)}/></button>})}</div></>;
+  return <><PageTitle title="Твоя траектория">Системное развитие в Python, Backend и Data Science.</PageTitle><section className="hero"><div className="hero-main"><div className="hero-label"><Brain size={16}/> ПРИОРИТЕТНЫЙ МАРШРУТ</div><h2>Подготовка<br/>к Avito DS Bootcamp</h2><p>Classic ML + LLM. Python, математический фундамент, задачи на кодинг и теория машинного обучения.</p><div className="actions"><Button onClick={()=>go('roadmaps/bootcamp')}>Открыть маршрут <ArrowRight size={17}/></Button><Button secondary onClick={()=>go(`lesson/${next}`)}>Продолжить урок</Button></div></div><div className="hero-progress"><div className="orbit"><span>{pct(completed,bootIds.length)}<small>%</small></span><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" strokeWidth="6" opacity=".17"/><circle cx="60" cy="60" r="53" fill="none" stroke="currentColor" strokeWidth="6" strokeDasharray={`${pct(completed,bootIds.length)*3.33} 333`} strokeLinecap="round" transform="rotate(-90 60 60)"/></svg></div><strong>{completed} из {bootIds.length} тем</strong><small>План на 2 часа в день</small></div></section><div className="stats-grid"><div className="stat"><Braces/><span><b>{progress.studiedApi.length}</b><small>Изучено API</small></span></div><div className="stat"><BookOpen/><span><b>{progress.studied.length}</b><small>Изучено тем</small></span></div><div className="stat"><Code2/><span><b>{progress.solved.length}</b><small>Решено задач</small></span></div><div className="stat"><ListChecks/><span><b>{Object.values(progress.answers).filter(Boolean).length}</b><small>Верных ответов</small></span></div></div><div className="section-heading"><h2>Направления обучения</h2><button className="link" onClick={()=>go('learn')}>Все направления <ArrowRight size={16}/></button></div><div className="area-grid">{areas.map(a=>{const Icon=icons[a.icon];const list=topics.filter(t=>t.area===a.id);const study=list.filter(t=>progress.studied.includes(t.id)).length;return <button key={a.id} className="area-card" onClick={()=>go(`learn/${a.id}`)}><div className={`area-icon ${a.id}`}><Icon size={22}/></div><strong>{a.title}</strong><p>{a.description}</p><div className="area-bottom"><small>{study} / {list.length} тем</small><ArrowRight size={16}/></div><Meter value={pct(study,list.length)}/></button>})}</div></>;
 }
 
 function Learning({ area, progress }: {area?:string;progress:Progress}) {
@@ -195,12 +203,12 @@ function NativeTaskEditor({ task, draft, onDraft, onSolved }: {task:Exercise;dra
     finally { event.target.value=''; }
   }
   return <div className="native-task">
-    <div className="note"><strong>Локальный CPython 3.14+</strong><p>Здесь требуются возможности операционной системы. Напиши решение, скачай проверочный .py и запусти его командой ниже в папке загрузки. Успешный запуск создаст JSON-отчёт. Импортируй его, чтобы засчитать задачу.</p></div>
-    <div className="editor-wrap"><div className="editor-header"><span><FileCode2 size={16}/> {task.id}.py</span><button className="link" onClick={()=>change(task.starter)}>Сбросить код</button></div><textarea className="code-editor" aria-label="Редактор локального решения" value={code} spellCheck={false} onChange={event=>change(event.target.value)} onKeyDown={event=>{if(event.key!=='Tab')return;event.preventDefault();const el=event.currentTarget;const start=el.selectionStart;change(code.slice(0,start)+'    '+code.slice(el.selectionEnd));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=start+4})}}/>
+    <div className="note"><strong>{task.profile==='backend'?'Backend · Poetry и CPython 3.14':'Локальный CPython 3.14+'}</strong><p>{task.profile==='backend'?'Задача выполняется с настоящими серверными библиотеками и тестами.':'Здесь требуются возможности операционной системы.'} Напиши решение, скачай проверочный .py и запусти его командой ниже в папке загрузки. Успешный запуск создаст JSON-отчёт. Импортируй его, чтобы засчитать задачу.</p></div>
+    {task.profile==='backend'&&<BackendEnvironmentSetup/>}<div className="editor-wrap"><div className="editor-header"><span><FileCode2 size={16}/> {task.id}.py</span><button className="link" onClick={()=>change(task.starter)}>Сбросить код</button></div><textarea className="code-editor" aria-label="Редактор локального решения" value={code} spellCheck={false} onChange={event=>change(event.target.value)} onKeyDown={event=>{if(event.key!=='Tab')return;event.preventDefault();const el=event.currentTarget;const start=el.selectionStart;change(code.slice(0,start)+'    '+code.slice(el.selectionEnd));requestAnimationFrame(()=>{el.selectionStart=el.selectionEnd=start+4})}}/>
       <div className="editor-actions"><Button onClick={()=>downloadText(`${task.id}.py`,createLocalTaskScript(task,code))}><Download size={16}/> Скачать решение с тестами</Button><Button secondary onClick={()=>reportInput.current?.click()}><Upload size={16}/> Импортировать отчёт</Button><input type="file" accept="application/json,.json" hidden ref={reportInput} onChange={importReport}/></div>
     </div>
-    <div className="panel native-command"><h3>Команда запуска</h3><code>python {task.id}.py</code><p>Ожидаемый файл {task.id}-result.json. Тесты должны выполниться без исключений. Это локальная самопроверка.</p>{message&&<div className="feedback" role="status">{message}</div>}</div>
-    <div className="task-help"><button className="link" onClick={()=>setHint(v=>!v)}>{hint?'Скрыть подсказку':'Подсказка'}</button><button className="link" onClick={()=>setSolution(v=>!v)}>{solution?'Скрыть решение':'Посмотреть решение'}</button>{hint&&<p className="note">{task.hint}</p>}{solution&&<pre className="solution">{task.solution}</pre>}</div>
+    <div className="panel native-command"><h3>Команда запуска</h3><code>{task.profile==='backend'?'poetry run python':'python'} {task.id}.py</code><p>Ожидаемый файл {task.id}-result.json. Тесты должны выполниться без исключений. Это локальная самопроверка.</p>{message&&<div className="feedback" role="status">{message}</div>}</div>
+    <div className="task-help"><button className="link" onClick={()=>setHint(v=>!v)}>{hint?'Скрыть подсказку':'Подсказка'}</button><button className="link" onClick={()=>setSolution(v=>!v)}>{solution?'Скрыть решение':'Посмотреть решение'}</button>{hint&&<p className="note">{task.hint}</p>}{solution&&<><pre className="solution">{task.solution}</pre>{task.analysis&&<p className="note"><strong>Разбор. </strong>{task.analysis}</p>}</>}</div>
   </div>;
 }
 
@@ -232,7 +240,7 @@ function LiveCodingTimer() {
 function TaskPage({ id, progress, update }: {id:string;progress:Progress;update:UpdateProgress}) {
   const task = exercises.find(t=>t.id===id);
   if (!task) return <PageTitle title="Задача отсутствует"/>;
-  const guide=coreLabGuides[id]||advancedLabGuides[id]||algorithmLabGuides[id];
+  const guide=coreLabGuides[id]||advancedLabGuides[id]||algorithmLabGuides[id]||backendLabGuides[id];
   return <>
     <button className="back" onClick={()=>go('practice')}><ArrowLeft size={16}/> Практика</button>
     <PageTitle title={task.title}>{task.kind} · {task.difficulty} · {task.language.toUpperCase()}{guide&&` · ~${guide.minutes} мин`}</PageTitle>
@@ -245,43 +253,47 @@ function Interview({progress,update}:{progress:Progress;update:(fn:(p:Progress)=
 
 type InventoryEntry = { name:string; library:string; topic:string; url:string; description:string; signature:string; kind:string; category:string; version:string };
 type ReferenceEntry = InventoryEntry & { example?:string; authored?:boolean; native?:boolean };
-function ReferencePage() {
+function ReferencePage({progress,update}:{progress:Progress;update:UpdateProgress}) {
   const [inventory, setInventory] = useState<InventoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [library, setLibrary] = useState('Все');
   const [kind, setKind] = useState('Все');
-  const [mode, setMode] = useState<'all'|'authored'>('all');
+  const [mode, setMode] = useState<'all'|'authored'|'studied'|'unread'>('all');
   const [page, setPage] = useState(0);
   const pageSize = 30;
   useEffect(() => {
     let mounted = true;
-    import('./content/python-core/api.json').then(data=>{if(mounted)setInventory(data.default)}).catch(()=>{if(mounted)setError('Не удалось загрузить каталог. Обнови страницу.')}).finally(()=>{if(mounted)setLoading(false)});
+    Promise.all([import('./content/python-core/api.json'),import('./content/backend/api.json')]).then(([python,backend])=>{if(mounted)setInventory([...python.default,...backend.default])}).catch(()=>{if(mounted)setError('Не удалось загрузить каталог. Обнови страницу.')}).finally(()=>{if(mounted)setLoading(false)});
     return () => { mounted = false; };
   }, []);
-  const byName = new Map<string,ReferenceEntry>(inventory.map(entry => [entry.name,entry]));
-  for (const card of reference) {
-    const indexed = byName.get(card.name);
-    byName.set(card.name, { ...card, library:indexed?.library||card.library, kind:indexed?.kind||'API', category:indexed?.category||card.library, version:indexed?.version||'', authored:true });
-  }
-  const all = [...byName.values()];
+  const all = useMemo(()=>{
+    const byName=new Map<string,ReferenceEntry>(inventory.map(entry=>[entry.name,entry]));
+    for (const card of reference) {
+      const indexed=byName.get(card.name);
+      byName.set(card.name,{...card,library:indexed?.library||card.library,kind:indexed?.kind||'API',category:indexed?.category||card.library,version:indexed?.version||'',authored:true});
+    }
+    return [...byName.values()].sort((a,b)=>Number(!!b.authored)-Number(!!a.authored)||a.name.localeCompare(b.name));
+  },[inventory]);
+  const studiedApi=useMemo(()=>new Set(progress.studiedApi),[progress.studiedApi]);
+  const studiedCount=all.filter(entry=>studiedApi.has(entry.name)).length;
   const queryLower = query.toLowerCase().trim();
-  const matching = all.filter(entry => (mode==='all'||entry.authored) && (library==='Все'||entry.library===library) && (kind==='Все'||kind===entry.kind) && `${entry.name} ${entry.description} ${entry.category}`.toLowerCase().includes(queryLower)).sort((a,b)=>Number(!!b.authored)-Number(!!a.authored)||a.name.localeCompare(b.name));
+  const matching = useMemo(()=>all.filter(entry => (mode==='all'||mode==='authored'&&entry.authored||mode==='studied'&&studiedApi.has(entry.name)||mode==='unread'&&!studiedApi.has(entry.name)) && (library==='Все'||entry.library===library) && (kind==='Все'||kind===entry.kind) && `${entry.name} ${entry.description} ${entry.category}`.toLowerCase().includes(queryLower)),[all,mode,studiedApi,library,kind,queryLower]);
   const pageCount = Math.max(1,Math.ceil(matching.length/pageSize));
   const currentPage = Math.min(page,pageCount-1);
   const change = (fn:()=>void) => { fn(); setPage(0); };
   return <>
     <PageTitle title="Справочник API">Поиск по функциям, классам, методам и атрибутам Python.</PageTitle>
-    <div className="panel reference-summary"><div><h2>Python 3.14 · каталог</h2><p>{inventory.length.toLocaleString('ru-RU')} доступных имён из {new Set(inventory.map(r=>r.library)).size} групп. Подробные карточки с русскими объяснениями и примерами дополняют индекс, полученный в CPython 3.14.10.</p>{loading&&<small>Загрузка каталога…</small>}{error&&<p role="alert">{error}</p>}</div><div className="actions"><Button secondary={mode!=='all'} onClick={()=>change(()=>setMode('all'))}>Весь каталог</Button><Button secondary={mode!=='authored'} onClick={()=>change(()=>setMode('authored'))}>Разобранные карточки</Button></div></div>
+    <div className="panel reference-summary"><div><h2>Каталог Python и Backend</h2><p>{inventory.length.toLocaleString('ru-RU')} доступных имён из {new Set(inventory.map(r=>r.library)).size} групп. Изучено тобой {studiedCount.toLocaleString('ru-RU')} из {all.length.toLocaleString('ru-RU')} карточек.</p>{loading&&<small>Загрузка каталога…</small>}{error&&<p role="alert">{error}</p>}</div><div className="actions"><Button secondary={mode!=='all'} onClick={()=>change(()=>setMode('all'))}>Весь каталог</Button><Button secondary={mode!=='authored'} onClick={()=>change(()=>setMode('authored'))}>С подробными примерами</Button><Button secondary={mode!=='studied'} onClick={()=>change(()=>setMode('studied'))}>Изученные</Button><Button secondary={mode!=='unread'} onClick={()=>change(()=>setMode('unread'))}>Не изученные</Button></div></div>
     <div className="panel reference-filter-panel"><input className="search-input reference-search" aria-label="Поиск по API" placeholder="Например: DataFrame.merge, str.split, deque" value={query} onChange={e=>change(()=>setQuery(e.target.value))}/><label>Библиотека<select value={library} onChange={e=>change(()=>setLibrary(e.target.value))}><option value="Все">Все библиотеки</option>{[...new Set(all.map(r=>r.library))].sort().map(l=><option key={l}>{l}</option>)}</select></label><label>Тип API<select value={kind} onChange={e=>change(()=>setKind(e.target.value))}><option value="Все">Все типы</option>{[...new Set(all.map(r=>r.kind))].sort().map(k=><option key={k}>{k}</option>)}</select></label></div>
     <div className="section-heading"><h2>Найдено {matching.length.toLocaleString('ru-RU')}</h2><span className="status">Страница {currentPage+1} / {pageCount}</span></div>
-    {matching.slice(currentPage*pageSize,(currentPage+1)*pageSize).map(entry=><details className="panel reference" key={entry.name}><summary><span className="status">{entry.library}</span> <b>{entry.name}</b> {entry.authored&&<span className="chapter-tag"><Check size={13}/> Разобрано</span>}</summary><div className="reference-details"><div className="reference-meta"><span className="status">{entry.kind}</span>{entry.version&&<span className="status">{entry.version}</span>}<span className="status">{entry.category}</span></div>{entry.signature?<code className="reference-signature">{entry.signature}</code>:<p>Сигнатуру уточни в официальной документации.</p>}{entry.description&&<><small>{entry.authored?'Описание и применение':'Описание из документации объекта (англ.)'}</small><p>{entry.description}</p></>}{entry.example&&<MarkdownExample code={entry.example} native={entry.native}/>}<div className="actions"><a href={entry.url} target="_blank" rel="noreferrer">Документация ↗</a><button className="link" onClick={()=>go(`lesson/${entry.topic}`)}>К уроку</button></div></div></details>)}
+    {matching.slice(currentPage*pageSize,(currentPage+1)*pageSize).map(entry=><details className="panel reference" key={entry.name}><summary><span className="status">{entry.library}</span> <b>{entry.name}</b> {entry.authored&&<span className="status">С примером</span>}{studiedApi.has(entry.name)&&<span className="chapter-tag"><Check size={13}/> Изучено</span>}</summary><div className="reference-details"><div className="reference-meta"><span className="status">{entry.kind}</span>{entry.version&&<span className="status">{entry.version}</span>}<span className="status">{entry.category}</span></div>{entry.signature?<code className="reference-signature">{entry.signature}</code>:<p>Сигнатуру уточни в официальной документации.</p>}{entry.description&&<><small>{entry.authored?'Описание и применение':'Описание из документации объекта (автоматический перевод)'}</small><p>{entry.description}</p></>}{entry.example&&<MarkdownExample code={entry.example} native={entry.native||topicById[entry.topic]?.area==='backend'} backend={topicById[entry.topic]?.area==='backend'}/>}<div className="actions"><a href={entry.url} target="_blank" rel="noreferrer">Документация ↗</a><button className="link" onClick={()=>go(`lesson/${entry.topic}`)}>К уроку</button><Button secondary={studiedApi.has(entry.name)} onClick={()=>update(p=>({...p,studiedApi:p.studiedApi.includes(entry.name)?p.studiedApi.filter(name=>name!==entry.name):[...p.studiedApi,entry.name]}))}>{studiedApi.has(entry.name)?'Снять отметку':'Отметить изученной'}</Button></div></div></details>)}
     {!loading&&!matching.length&&<div className="panel"><p>По выбранным условиям ничего не найдено.</p></div>}
     <div className="section-controls"><Button secondary disabled={currentPage===0} onClick={()=>{setPage(currentPage-1);window.scrollTo(0,0)}}><ArrowLeft size={16}/> Предыдущая</Button><Button secondary disabled={currentPage+1>=pageCount} onClick={()=>{setPage(currentPage+1);window.scrollTo(0,0)}}>Следующая <ArrowRight size={16}/></Button></div>
   </>;
 }
-function ProgressPage({progress,update}:{progress:Progress;update:(fn:(p:Progress)=>Progress)=>void}) { const file=useRef<HTMLInputElement>(null),[message,setMessage]=useState('');function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='devpath-progress.json';a.click();URL.revokeObjectURL(url);}async function upload(e:React.ChangeEvent<HTMLInputElement>){try{const selected=e.target.files?.[0];if(selected){const data=validateProgress(JSON.parse(await selected.text()));update(()=>data);setMessage('Прогресс восстановлен.')}}catch(error){setMessage(String(error));}finally{e.target.value='';}}return <><PageTitle title="Мой прогресс">Обзор освоенных тем, практики и результатов.</PageTitle><div className="stats-grid"><div className="stat"><BookOpen/><span><b>{progress.studied.length}</b><small>Изучено тем</small></span></div><div className="stat"><Code2/><span><b>{progress.solved.length}</b><small>Решено задач</small></span></div><div className="stat"><Check/><span><b>{Object.values(progress.answers).filter(Boolean).length}</b><small>Верных ответов</small></span></div></div><section className="panel"><h2>По направлениям</h2>{areas.map(a=>{const total=topics.filter(t=>t.area===a.id),done=total.filter(t=>progress.studied.includes(t.id)).length;return <div className="progress-row" key={a.id}><span>{a.title}</span><Meter value={pct(done,total.length)}/><small>{done}/{total.length}</small></div>})}</section><section className="panel"><h2>Повторение ошибок</h2>{Object.keys(progress.mistakes).length?Object.keys(progress.mistakes).map(id=><button className="topic-row" key={id} onClick={()=>go(`lesson/${id.split(':')[0]}`)}><span>{topicById[id.split(':')[0]]?.title||id}</span><span>{progress.mistakes[id]} ошибок</span></button>):<p>После выполнения заданий здесь появятся темы для повторения.</p>}</section><section className="panel"><h2>Резервная копия</h2><p>Прогресс сохраняется в этом браузере. Экспортируй файл, чтобы перенести данные или сохранить копию.</p><div className="actions"><Button onClick={download}><Download size={17}/> Экспорт</Button><Button secondary onClick={()=>file.current?.click()}><Upload size={17}/> Импорт</Button><input type="file" accept="application/json,.json" hidden ref={file} onChange={upload}/></div>{message&&<p role="status">{message}</p>}</section></>}
+function ProgressPage({progress,update}:{progress:Progress;update:(fn:(p:Progress)=>Progress)=>void}) { const file=useRef<HTMLInputElement>(null),[message,setMessage]=useState('');function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(progress,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='devpath-progress.json';a.click();URL.revokeObjectURL(url);}async function upload(e:React.ChangeEvent<HTMLInputElement>){try{const selected=e.target.files?.[0];if(selected){const data=validateProgress(JSON.parse(await selected.text()));update(()=>data);setMessage('Прогресс восстановлен.')}}catch(error){setMessage(String(error));}finally{e.target.value='';}}return <><PageTitle title="Мой прогресс">Обзор освоенных тем, практики и результатов.</PageTitle><div className="stats-grid"><div className="stat"><Braces/><span><b>{progress.studiedApi.length}</b><small>Изучено API</small></span></div><div className="stat"><BookOpen/><span><b>{progress.studied.length}</b><small>Изучено тем</small></span></div><div className="stat"><Code2/><span><b>{progress.solved.length}</b><small>Решено задач</small></span></div><div className="stat"><Check/><span><b>{Object.values(progress.answers).filter(Boolean).length}</b><small>Верных ответов</small></span></div></div><section className="panel"><h2>По направлениям</h2>{areas.map(a=>{const total=topics.filter(t=>t.area===a.id),done=total.filter(t=>progress.studied.includes(t.id)).length;return <div className="progress-row" key={a.id}><span>{a.title}</span><Meter value={pct(done,total.length)}/><small>{done}/{total.length}</small></div>})}</section><section className="panel"><h2>Повторение ошибок</h2>{Object.keys(progress.mistakes).length?Object.keys(progress.mistakes).map(id=><button className="topic-row" key={id} onClick={()=>go(`lesson/${id.split(':')[0]}`)}><span>{topicById[id.split(':')[0]]?.title||id}</span><span>{progress.mistakes[id]} ошибок</span></button>):<p>После выполнения заданий здесь появятся темы для повторения.</p>}</section><section className="panel"><h2>Резервная копия</h2><p>Прогресс сохраняется в этом браузере. Экспортируй файл, чтобы перенести данные или сохранить копию.</p><div className="actions"><Button onClick={download}><Download size={17}/> Экспорт</Button><Button secondary onClick={()=>file.current?.click()}><Upload size={17}/> Импорт</Button><input type="file" accept="application/json,.json" hidden ref={file} onChange={upload}/></div>{message&&<p role="status">{message}</p>}</section></>}
 
 function App() {
   const [route, setRoute] = useState(getRoute);
@@ -312,7 +324,7 @@ function App() {
     case 'practice': content = <Practice progress={progress}/>; break;
     case 'task': content = <TaskPage id={arg} progress={progress} update={update}/>; break;
     case 'interview': content = <Interview progress={progress} update={update}/>; break;
-    case 'reference': content = <ReferencePage/>; break;
+    case 'reference': content = <ReferencePage progress={progress} update={update}/>; break;
     case 'sandbox': content = <><PageTitle title="Песочница">Свободные эксперименты с Python в браузере.</PageTitle><div className="panel"><CodeEditor initial={'# Python 3.14\nprint("Hello, DevPath!")'} draft={progress.drafts.sandbox} onDraft={v=>update(p=>({...p,drafts:{...p.drafts,sandbox:v}}))}/><p className="note">При первом запуске требуется интернет для загрузки среды Pyodide.</p></div></>; break;
     case 'progress': content = <ProgressPage progress={progress} update={update}/>; break;
     default: content = <Dashboard progress={progress}/>;

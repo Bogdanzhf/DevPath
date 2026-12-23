@@ -1,8 +1,9 @@
 import { coreExercises } from './content/python-core/exercises';
 import { advancedExercises } from './content/advanced-python/exercises';
 import { algorithmExercises } from './content/algorithms/exercises';
+import { backendExercises } from './content/backend/exercises';
 
-export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; environment?: 'native'; prompt: string; starter: string; tests: string; hint: string; solution: string; analysis?: string };
+export type Exercise = { id: string; topic: string; title: string; difficulty: 'Базовая' | 'Средняя' | 'Продвинутая'; kind: 'Учебная' | 'Рабочая' | 'Лайвкодинг' | 'Лабораторная'; language: 'python' | 'sql'; environment?: 'native'; profile?: 'backend'; prompt: string; starter: string; tests: string; hint: string; solution: string; analysis?: string };
 
 const python = (id: string, topic: string, title: string, difficulty: Exercise['difficulty'], kind: Exercise['kind'], prompt: string, starter: string, tests: string, hint: string, solution: string): Exercise => ({ id, topic, title, difficulty, kind, prompt, starter, tests, hint, solution, language: 'python' });
 const sql = (id: string, topic: string, title: string, prompt: string, expected: unknown[][], solution: string): Exercise => ({ id, topic, title, difficulty: 'Средняя', kind: 'Рабочая', language: 'sql', prompt, starter: 'SELECT ', tests: JSON.stringify(expected), hint: 'Используй указанные таблицы и требуемый ORDER BY. Проверь NULL и дубликаты.', solution });
@@ -27,4 +28,5 @@ export const exercises: Exercise[] = [
   ...coreExercises,
   ...advancedExercises,
   ...algorithmExercises,
+  ...backendExercises,
 ];

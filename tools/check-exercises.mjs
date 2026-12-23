@@ -1,10 +1,12 @@
 import { createServer } from 'vite';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, unlinkSync, rmdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const python = process.env.DEVPATH_TEST_PYTHON || 'python';
+const backendEnv = join('labs','backend','.venv',...(process.platform==='win32'?['Scripts','python.exe']:['bin','python']));
+const backendPython = process.env.DEVPATH_BACKEND_PYTHON || (existsSync(backendEnv)?join(process.cwd(),backendEnv):python);
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
 const directory = mkdtempSync(join(tmpdir(), 'devpath-native-'));
 const asyncRunner = `import ast, asyncio, sys
@@ -24,7 +26,7 @@ try {
     if (task.environment === 'native') {
       const file = join(directory, `${task.id}.py`);
       writeFileSync(file, createLocalTaskScript(task, task.solution));
-      result = spawnSync(python, [file], options);
+      result = spawnSync(task.profile==='backend'?backendPython:python, [file], options);
       if (result.status === 0) {
         const report = JSON.parse(readFileSync(join(directory, `${task.id}-result.json`), 'utf8'));
         if (!validateLocalTaskReport(report, task, task.solution)) throw Error(`Invalid report: ${task.id}`);

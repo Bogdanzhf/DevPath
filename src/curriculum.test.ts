@@ -7,9 +7,36 @@ import inventory from './content/python-core/api.json';
 import { advancedDetails } from './content/advanced-python';
 import { algorithmDetails } from './content/algorithms';
 import { algorithmLabGuides } from './content/algorithms/exercises';
+import { backendDetails } from './content/backend';
+import { backendLabGuides } from './content/backend/exercises';
+import backendInventory from './content/backend/api.json';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
+  it('Backend содержит подробные занятия, проверяемые задачи и реальные локальные лабораторные',()=>{
+    for (const topic of topics.filter(t=>t.area==='backend')) {
+      const detail=backendDetails[topic.id];
+      expect(detail.sections.length).toBeGreaterThanOrEqual(5);
+      expect(detail.sections.every(section=>section.markdown.trim())).toBe(true);
+      expect(detail.questions.length).toBeGreaterThanOrEqual(5);
+      expect(detail.sources.length).toBeGreaterThanOrEqual(2);
+      expect(exercises.filter(task=>task.topic===topic.id).length).toBeGreaterThanOrEqual(2);
+    }
+    for (const id of Object.keys(backendLabGuides)) expect(exercises.find(e=>e.id===id)?.kind).toBe('Лабораторная');
+    expect(exercises.find(e=>e.id==='be-lab-capstone')?.profile).toBe('backend');
+  });
+  it('обе части справочника содержат русские описания и уникальные имена',()=>{
+    const all=[...inventory,...backendInventory];
+    expect(new Set(all.map(entry=>entry.name)).size).toBe(all.length);
+    expect(all.every(entry=>/[А-Яа-яЁё]/.test(entry.description))).toBe(true);
+    for(const entry of backendInventory) {
+      expect(topics.some(t=>t.id===entry.topic&&t.area==='backend')).toBe(true);
+      expect(entry.url.startsWith('https://')).toBe(true);
+      expect(entry.version).toBeTruthy();
+    }
+    expect(backendInventory.some(entry=>entry.name==='fastapi.FastAPI.get')).toBe(true);
+    expect(backendInventory.some(entry=>entry.name==='pydantic.BaseModel.model_validate')).toBe(true);
+  });
   it('в алгоритмах все учебные темы подробно раскрыты и имеют проверяемую практику',()=>{
     for (const topic of topics.filter(t=>t.area==='algorithms')) {
       const detail=algorithmDetails[topic.id];
@@ -87,6 +114,10 @@ describe('прогресс и математический ввод', () => {
     const { readSections: _, ...old } = emptyProgress;
     expect(validateProgress({ ...old, studied: ['objects'] }).readSections).toEqual([]);
     expect(validateProgress({ ...emptyProgress, readSections: ['objects:0', 'objects:0'] }).readSections).toEqual(['objects:0']);
+    const { studiedApi: _api, ...legacy }=emptyProgress;
+    expect(validateProgress({...legacy,studied:['fastapi']}).studiedApi).toEqual([]);
+    expect(validateProgress({...emptyProgress,studiedApi:['str.split','str.split']}).studiedApi).toEqual(['str.split']);
+    expect(()=>validateProgress({...emptyProgress,studiedApi:[4]})).toThrow();
   });
   it('понимает запятую, унарный минус, дробь и пробелы', () => {
     expect(answerMatches('0,5', '0.5')).toBe(true);
