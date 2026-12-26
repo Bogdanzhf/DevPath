@@ -15,11 +15,28 @@ import { sqlExercises, sqlLabGuides } from './content/sql/exercises';
 import { sqlDatasets, sqlDatasetVariants } from './content/sql/datasets';
 import { sqlReference } from './content/sql/reference';
 import { mathDetails } from './content/math';
+import { statsDetails } from './content/stats';
+import { statsLabGuides } from './content/stats/exercises';
 import { mathExercises, mathLabGuides } from './content/math/exercises';
 import { mathAnswerMatches } from './math-answer';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
+  it('связывает статистику с практикой, расчётами и маршрутом буткемпа', () => {
+    const route = bootcampStages.flatMap(stage => stage.ids);
+    for (const topic of topics.filter(topic => topic.area === 'stats')) {
+      const detail = statsDetails[topic.id];
+      expect(detail.sections.length).toBeGreaterThanOrEqual(6);
+      expect(detail.sections.some(section => section.markdown.includes('~~~python'))).toBe(true);
+      expect(detail.questions.filter(question => question.math).length).toBeGreaterThanOrEqual(2);
+      expect(route).toContain(topic.id);
+      const tasks = exercises.filter(task => task.topic === topic.id);
+      expect(tasks.length).toBeGreaterThanOrEqual(2);
+      for (const task of tasks.filter(task => task.kind === 'Лабораторная')) {
+        expect(statsLabGuides[task.id].acceptance.length).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
   it('математическая глава содержит теорию, ручные расчёты и проверяемую практику',()=>{
     for (const topic of topics.filter(t=>t.area==='math')) {
       const detail=mathDetails[topic.id];

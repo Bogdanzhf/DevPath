@@ -2,7 +2,7 @@
 
 Русскоязычная платформа персонального обучения Python, Backend, Data Science и ML. Автор — [Bogdanzhf](https://github.com/Bogdanzhf). Доступны учебная карта, приоритетный маршрут Avito DS Bootcamp, уроки, практика Python и SQL, пробное интервью, справочник и локальное сохранение прогресса.
 
-Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены шесть из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md) и [Математика](docs/math.md).
+Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены семь из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md), [Математика](docs/math.md) и [Статистика и аналитика](src/content/stats/).
 
 ## Запуск
 

@@ -1,6 +1,9 @@
 import { useState } from 'react';
 
 export function LearningExperiment({ topic }: { topic: string }) {
+  if (topic === 'power') return <SamplePlanner/>;
+  if (topic === 'experiments') return <TrafficBalance/>;
+  if (topic === 'cuped') return <VarianceReduction/>;
   if (topic === 'optimization') return <GradientExperiment/>;
   if (topic === 'probability') return <BayesExperiment/>;
   if (topic === 'functions-graphs') return <SigmoidExperiment/>;
@@ -22,6 +25,61 @@ export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'sql-window-advanced') return <WindowFrameExperiment/>;
   if (topic === 'sql-analytics') return <RetentionExperiment/>;
   return null;
+}
+
+function SamplePlanner() {
+  const [base, setBase] = useState(10);
+  const [points, setPoints] = useState(1);
+  const [daily, setDaily] = useState(4000);
+  // Целые проценты и десятые доли п.п. сохраняют точность до округления вверх.
+  const tenths = Math.round(points * 10);
+  const group = Math.ceil(2 * base * (100 - base) * 28 ** 2 / tenths ** 2);
+  const days = Math.ceil(2 * group / daily);
+  return <section className="experiment">
+    <h3>Сколько трафика нужно для A/B?</h3>
+    <p>Две равные группы, двусторонний тест, уровень 5%, мощность 80%. Приближение для близких долей с округлёнными квантилями. Уменьши MDE вдвое и сравни сроки.</p>
+    <div className="experiment-controls">
+      <label>Базовая конверсия <b>{base}%</b><input type="range" min="5" max="90" value={base} onChange={e=>setBase(+e.target.value)}/></label>
+      <label>MDE <b>{points} п.п.</b><input type="range" min="0.1" max="2" step="0.1" value={points} onChange={e=>setPoints(+e.target.value)}/></label>
+      <label>Новых пользователей в сутки <b>{daily}</b><input type="range" min="500" max="20000" step="500" value={daily} onChange={e=>setDaily(+e.target.value)}/></label>
+    </div>
+    <div className="experiment-result">
+      <span>На группу <b>{group.toLocaleString('ru-RU')}</b></span>
+      <span>Дней набора <b>{days}</b></span>
+      <span>С окном D7, дней <b>{days+7}</b></span>
+    </div>
+  </section>;
+}
+
+function TrafficBalance() {
+  const [count, setCount] = useState(550);
+  const statistic = (count - 500) ** 2 / 250;
+  return <section className="experiment">
+    <h3>Проверка распределения трафика</h3>
+    <p>1000 независимых назначений с вероятностью 50% для каждой группы. При уровне 1% и одной степени свободы критическое значение χ² примерно 6,635.</p>
+    <div className="experiment-controls"><label>Группа A <b>{count}</b> · группа B <b>{1000-count}</b>
+      <input type="range" min="400" max="600" value={count} onChange={e=>setCount(+e.target.value)}/>
+    </label></div>
+    <div className="experiment-result"><span>χ² <b>{statistic.toFixed(3)}</b></span>
+      <span>{statistic>6.635?'Проверь назначения и потери при сборе данных.':'Порог SRM не превышен. Проверь полноту событий отдельно.'}</span>
+    </div>
+  </section>;
+}
+
+function VarianceReduction() {
+  const [rho, setRho] = useState(0.6);
+  const remaining = 1 - rho ** 2;
+  return <section className="experiment">
+    <h3>Как корреляция влияет на CUPED</h3>
+    <p>При оптимальном коэффициенте и фиксированной выборке сравни оставшийся разброс при противоположных знаках корреляции.</p>
+    <div className="experiment-controls"><label>Корреляция с прошлым периодом <b>{rho}</b>
+      <input type="range" min="-1" max="1" step="0.05" value={rho} onChange={e=>setRho(+e.target.value)}/>
+    </label></div>
+    <div className="experiment-result">
+      <span>Осталось дисперсии <b>{(100*remaining).toFixed(1)}%</b></span>
+      <span>Осталось стандартной ошибки <b>{(100*Math.sqrt(remaining)).toFixed(1)}%</b></span>
+    </div>
+  </section>;
 }
 
 function SigmoidExperiment(){

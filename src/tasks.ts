@@ -3,6 +3,7 @@ import { advancedExercises } from './content/advanced-python/exercises';
 import { algorithmExercises } from './content/algorithms/exercises';
 import { backendExercises } from './content/backend/exercises';
 import { sqlExercises } from './content/sql/exercises';
+import { statsExercises } from './content/stats/exercises';
 import { mathExercises } from './content/math/exercises';
 import { sqlDatasetSchema, type SqlDatasetId, type SqlMode } from './content/sql/datasets';
 
@@ -31,4 +32,5 @@ export const exercises: Exercise[] = [
   ...backendExercises,
   ...sqlExercises,
   ...mathExercises,
+  ...statsExercises,
 ];

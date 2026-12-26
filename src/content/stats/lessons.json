@@ -1,0 +1,482 @@
+{
+  "sampling": {
+    "objectives": [
+      "Определять единицу наблюдения и находить смещение",
+      "Разбор на интервью"
+    ],
+    "sources": [
+      {
+        "label": "NIST — справочник по статистике",
+        "href": "https://www.itl.nist.gov/div898/handbook/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Из 500 покупателей у 75 были контакты. Доля?",
+        "answer": "0.15",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "75/500. Каждый покупатель учитывается один раз."
+      },
+      {
+        "prompt": "Мобильных 60%, конверсии мобильных и остальных 10% и 30%. Общая доля?",
+        "answer": "0.18",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "0,6 × 0,1 + 0,4 × 0,3."
+      },
+      {
+        "prompt": "Какой источник даёт знаменатель для доли посетителей с контактом?",
+        "answer": "Реестр посетителей",
+        "options": [
+          "Реестр посетителей",
+          "Журнал успешных звонков"
+        ],
+        "explanation": "Журнал звонков пропускает посетителей без контакта."
+      }
+    ]
+  },
+  "descriptive": {
+    "objectives": [
+      "Сопоставлять среднее, медиану, квантили и разброс",
+      "Дежурство аналитика"
+    ],
+    "sources": [
+      {
+        "label": "NIST — справочник по статистике",
+        "href": "https://www.itl.nist.gov/div898/handbook/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Медиана 1, 2, 3, 100?",
+        "answer": "2.5",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Среднее центральных значений."
+      },
+      {
+        "prompt": "Линейный p75 у 0, 10, 30?",
+        "answer": "20",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Индекс 1,5."
+      },
+      {
+        "prompt": "Что нужно для суммарного времени при известном числе запросов?",
+        "answer": "Среднее",
+        "options": [
+          "Медиана",
+          "Среднее"
+        ],
+        "explanation": "Сумма равна произведению среднего на число запросов."
+      }
+    ]
+  },
+  "estimation": {
+    "objectives": [
+      "Оценивать неопределённость среднего и доли",
+      "Как понимать 95%"
+    ],
+    "sources": [
+      {
+        "label": "NIST — справочник по статистике",
+        "href": "https://www.itl.nist.gov/div898/handbook/"
+      },
+      {
+        "label": "statsmodels — интервалы для доли",
+        "href": "https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Смещение −3, дисперсия 4. MSE оценки?",
+        "answer": "13",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "9+4."
+      },
+      {
+        "prompt": "Среднее 10, SE=2, z=1,96. Введи обе границы через точку с запятой.",
+        "answer": "6.08;13.92",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "10 ± 3,92."
+      },
+      {
+        "prompt": "Как меняется SE среднего при росте n в 9 раз?",
+        "answer": "Снижается втрое",
+        "options": [
+          "Снижается втрое",
+          "Снижается в 9 раз"
+        ],
+        "explanation": "Для независимой выборки SE пропорциональна обратному корню из n."
+      }
+    ]
+  },
+  "hypotheses": {
+    "objectives": [
+      "Формулировать гипотезы и интерпретировать p-value",
+      "Эквивалентность"
+    ],
+    "sources": [
+      {
+        "label": "NIST — справочник по статистике",
+        "href": "https://www.itl.nist.gov/div898/handbook/"
+      },
+      {
+        "label": "NIST — сравнение средних",
+        "href": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "β=0,15. Мощность?",
+        "answer": "0.85",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "1−β."
+      },
+      {
+        "prompt": "200 истинных H₀, каждый тест точного уровня 0,01. Ожидаемое число ошибок?",
+        "answer": "2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Линейность ожидания."
+      },
+      {
+        "prompt": "p=0,3 при α=0,05. Какой вывод корректен?",
+        "answer": "Недостаточно оснований отвергнуть H₀",
+        "options": [
+          "Вероятность H₀ равна 30%",
+          "Недостаточно оснований отвергнуть H₀"
+        ],
+        "explanation": "Для вывода о близости нужен порог эквивалентности."
+      }
+    ]
+  },
+  "test-selection": {
+    "objectives": [
+      "Выбирать тест по дизайну и типу метрики",
+      "Корреляция и причинность"
+    ],
+    "sources": [
+      {
+        "label": "NIST — сравнение средних",
+        "href": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm"
+      },
+      {
+        "label": "SciPy — корреляция Пирсона",
+        "href": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Дисперсии 4 и 9, размеры 16 и 36. SE Уэлча?",
+        "answer": "sqrt(0.5)",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Обе составляющие равны 0,25."
+      },
+      {
+        "prompt": "10/100 и 30/300. Объединённая доля?",
+        "answer": "0.1",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "40/400."
+      },
+      {
+        "prompt": "Одни и те же магазины измерены дважды. Что анализировать парным t-тестом?",
+        "answer": "Разности по магазинам",
+        "options": [
+          "Разности по магазинам",
+          "Два независимо отсортированных ряда"
+        ],
+        "explanation": "Соответствие определяется ключом магазина."
+      }
+    ]
+  },
+  "resampling": {
+    "objectives": [
+      "Воспроизводить выборочную изменчивость и нулевую модель",
+      "Случайные перестановки"
+    ],
+    "sources": [
+      {
+        "label": "SciPy — бутстрэп",
+        "href": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html"
+      },
+      {
+        "label": "SciPy — перестановочные тесты",
+        "href": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "0 экстремальных из 999 случайных перестановок. Скорректированное p?",
+        "answer": "0.001",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "1/1000."
+      },
+      {
+        "prompt": "Сколько способов выбрать 2 из 5 в группу B?",
+        "answer": "10",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "5 × 4 / 2."
+      },
+      {
+        "prompt": "Как пересэмплировать связанные пары?",
+        "answer": "Выбирать пары целиком",
+        "options": [
+          "Независимо выбирать каждую часть",
+          "Выбирать пары целиком"
+        ],
+        "explanation": "Иначе теряется зависимость."
+      }
+    ]
+  },
+  "power": {
+    "objectives": [
+      "Планировать размер групп до запуска",
+      "Проверка плана"
+    ],
+    "sources": [
+      {
+        "label": "statsmodels — расчёт мощности",
+        "href": "https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestIndPower.solve_power.html"
+      },
+      {
+        "label": "NIST — справочник по статистике",
+        "href": "https://www.itl.nist.gov/div898/handbook/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Рост с 8% до 8,4%. Относительный рост долей единицы?",
+        "answer": "0.05",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "0,004 / 0,08."
+      },
+      {
+        "prompt": "Во сколько раз возрастёт n при уменьшении MDE втрое?",
+        "answer": "9",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Обратная квадратичная зависимость."
+      },
+      {
+        "prompt": "Что входит в срок для конверсии за 7 дней?",
+        "answer": "Набор и дозревание последней когорты",
+        "options": [
+          "Набор и дозревание последней когорты",
+          "Только набор"
+        ],
+        "explanation": "У последнего участника тоже должно быть полное окно."
+      }
+    ]
+  },
+  "experiments": {
+    "objectives": [
+      "Проектировать эксперимент и проверять распределение трафика",
+      "A/A и решение"
+    ],
+    "sources": [
+      {
+        "label": "Microsoft — диагностика SRM",
+        "href": "https://www.microsoft.com/en-us/research/group/experimentation-platform-exp/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/"
+      },
+      {
+        "label": "NIST — справочник по статистике",
+        "href": "https://www.itl.nist.gov/div898/handbook/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Группы 520 и 480, план 50/50. Статистика χ²?",
+        "answer": "1.6",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "400/500 + 400/500."
+      },
+      {
+        "prompt": "План 20/80 на 1500 человек. Ожидаемые размеры?",
+        "answer": "300;1200",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Умножаем доли на общий размер."
+      },
+      {
+        "prompt": "Баланс пропал после соединения с заказами. Что проверить первым?",
+        "answer": "Потерю участников без заказа",
+        "options": [
+          "Значимость выручки",
+          "Потерю участников без заказа"
+        ],
+        "explanation": "Сначала восстанавливают корректный состав групп."
+      }
+    ]
+  },
+  "multiple": {
+    "objectives": [
+      "Контролировать ошибки при выборе победителей",
+      "После исследования"
+    ],
+    "sources": [
+      {
+        "label": "SciPy — контроль FDR",
+        "href": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.false_discovery_control.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Бонферрони для 10 проверок при α=0,05?",
+        "answer": "0.005",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "0,05/10."
+      },
+      {
+        "prompt": "Два независимых теста уровня 5% при верных H₀. Вероятность хотя бы одной ошибки?",
+        "answer": "0.0975",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "1−0,95²."
+      },
+      {
+        "prompt": "Что ограничивает FWER?",
+        "answer": "Вероятность хотя бы одной ошибки I рода",
+        "options": [
+          "Вероятность хотя бы одной ошибки I рода",
+          "Среднее число отклонений"
+        ],
+        "explanation": "Событие — одна или более ложных находок."
+      }
+    ]
+  },
+  "cuped": {
+    "objectives": [
+      "Использовать данные до эксперимента без утечки",
+      "Проверка результата"
+    ],
+    "sources": [
+      {
+        "label": "Deng и соавторы — CUPED",
+        "href": "https://ai.stanford.edu/~ronnyk/2013-02CUPEDImprovingSensitivityOfControlledExperiments.pdf"
+      },
+      {
+        "label": "SciPy — корреляция Пирсона",
+        "href": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Cov(X,Y)=6, Var(X)=4. Оптимальный θ?",
+        "answer": "1.5",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "6/4."
+      },
+      {
+        "prompt": "ρ=−0,8. Остаточная доля дисперсии?",
+        "answer": "0.36",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "1−0,64."
+      },
+      {
+        "prompt": "Что подходит как ковариата?",
+        "answer": "Расходы до назначения",
+        "options": [
+          "Клики по новой кнопке",
+          "Расходы до назначения"
+        ],
+        "explanation": "Клики уже зависят от воздействия."
+      }
+    ]
+  },
+  "product": {
+    "objectives": [
+      "Собирать упорядоченные воронки и считать отношения",
+      "Бизнес-разбор"
+    ],
+    "sources": [
+      {
+        "label": "Amplitude — расчёт воронок",
+        "href": "https://amplitude.com/docs/analytics/charts/funnel-analysis/funnel-analysis-how-amplitude-computes"
+      },
+      {
+        "label": "NIST — справочник по статистике",
+        "href": "https://www.itl.nist.gov/div898/handbook/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Из 500 вошедших 200 дошли до карточки и 30 написали. Сквозная конверсия?",
+        "answer": "0.06",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "30/500."
+      },
+      {
+        "prompt": "Клики и показы 2/10 и 3/90. Общий CTR?",
+        "answer": "0.05",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "5/100."
+      },
+      {
+        "prompt": "Контакт был только до поиска. Засчитать переход?",
+        "answer": "Нет",
+        "options": [
+          "Нет",
+          "Да"
+        ],
+        "explanation": "Воронка требует заданного порядка."
+      }
+    ]
+  },
+  "retention": {
+    "objectives": [
+      "Учитывать цензурирование и изменение состава аудитории",
+      "Когда рандомизация недоступна"
+    ],
+    "sources": [
+      {
+        "label": "Amplitude — временные окна удержания",
+        "href": "https://www.amplitude.com/docs/analytics/charts/retention-analysis/retention-analysis-time"
+      },
+      {
+        "label": "Amplitude — расчёт воронок",
+        "href": "https://amplitude.com/docs/analytics/charts/funnel-analysis/funnel-analysis-how-amplitude-computes"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Из 100 зрелых участников 23 вернулись на D7. Ещё 50 незрелых. D7?",
+        "answer": "0.23",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "23/100."
+      },
+      {
+        "prompt": "Рост в тестовом регионе 8, в контрольном 3. Разность разностей?",
+        "answer": "5",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "8−3."
+      },
+      {
+        "prompt": "Что делать с незрелой когортой при расчёте D7?",
+        "answer": "Дождаться полного окна",
+        "options": [
+          "Присвоить нулевое удержание",
+          "Дождаться полного окна"
+        ],
+        "explanation": "Исход ещё неизвестен."
+      }
+    ]
+  }
+}
