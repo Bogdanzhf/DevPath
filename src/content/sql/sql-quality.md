@@ -47,3 +47,27 @@ Watermark по updated_at позволяет обработать новые/и�
 ## Контроль качества для ML и A/B
 
 Проверь отсутствие отклонений grain, key nulls, join fan-out, feature leakage (as_of), дубликатов event_id, неправильных experiment assignments. Сверяй число пользователей до/после преобразования, сравни распределение вариантов и объемы по датам. Для online feature учитывай те же окна, cutoff и версию трансформации, что при обучении.
+
+
+## История атрибутов SCD Type 2 и соединение на дату
+
+Клиент сменил тариф 1 февраля. Если присоединить текущий тариф ко всем заказам, январская выручка попадёт в новый сегмент. В измерении типа 2 каждая версия занимает собственный полуинтервал. Левая граница включена, правая исключена. У последней строки конец открыт.
+
+~~~sql-market
+WITH changes(user_id, valid_from, plan) AS (
+  VALUES (1,'2025-01-01','start'), (1,'2025-02-01','pro')
+), history AS (
+  SELECT *, LEAD(valid_from) OVER (
+    PARTITION BY user_id ORDER BY valid_from
+  ) AS valid_to FROM changes
+)
+SELECT o.id, o.created_at, h.plan
+FROM orders AS o
+LEFT JOIN history AS h
+  ON o.user_id = h.user_id
+ AND o.created_at >= h.valid_from
+ AND (o.created_at < h.valid_to OR h.valid_to IS NULL)
+WHERE o.user_id = 1 ORDER BY o.id
+~~~
+
+Проверь уникальность пары клиент и начало версии. При одинаковых началах задай правило выбора актуальной записи до LEAD. После JOIN сгруппируй по заказу и посчитай совпадения через COUNT(h.user_id). Ноль означает пропуск истории, больше единицы — перекрытие. Для воспроизведения старого прогноза дополнительно ограничь момент поступления исправлений.

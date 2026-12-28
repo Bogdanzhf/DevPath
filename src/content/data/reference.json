@@ -1,0 +1,173 @@
+[
+  {
+    "topic": "numpy",
+    "library": "NumPy",
+    "name": "numpy.asarray",
+    "signature": "asarray(a, dtype=None, …)",
+    "description": "Приводит вход к массиву. При совместимом типе может вернуть существующий буфер, поэтому изменение результата иногда меняет вход.",
+    "example": "import numpy as np\nx = np.arange(3)\nprint(np.shares_memory(x, np.asarray(x)))",
+    "url": "https://numpy.org/doc/stable/user/basics.copies.html"
+  },
+  {
+    "topic": "numpy",
+    "library": "NumPy",
+    "name": "numpy.shares_memory",
+    "signature": "shares_memory(a, b, …)",
+    "description": "Проверяет пересечение памяти массивов. Помогает найти неожиданную запись в исходную выборку через срез.",
+    "example": "import numpy as np\nx = np.arange(4)\nprint(np.shares_memory(x,x[::2]))",
+    "url": "https://numpy.org/doc/stable/user/basics.copies.html"
+  },
+  {
+    "topic": "broadcast",
+    "library": "NumPy",
+    "name": "numpy.divide",
+    "signature": "divide(x1, x2, out=None, *, where=True, …)",
+    "description": "Выполняет поэлементное деление. Для исключённых маской позиций сохраняет заранее заданные значения out.",
+    "example": "import numpy as np\nprint(np.divide([2,0],[4,0],out=np.full(2,np.nan),where=[True,False]))",
+    "url": "https://numpy.org/doc/stable/reference/generated/numpy.divide.html"
+  },
+  {
+    "topic": "broadcast",
+    "library": "NumPy",
+    "name": "numpy.isfinite",
+    "signature": "isfinite(x, …)",
+    "description": "Возвращает маску конечных чисел. Исключает NaN и бесконечности обоих знаков.",
+    "example": "import numpy as np\nprint(np.isfinite([1,np.nan,np.inf]))",
+    "url": "https://numpy.org/doc/stable/reference/generated/numpy.isfinite.html"
+  },
+  {
+    "topic": "ingestion",
+    "library": "pandas",
+    "name": "pandas.read_csv",
+    "signature": "read_csv(filepath_or_buffer, *, dtype=…, …)",
+    "description": "Читает CSV с заданной схемой. Строковый тип ключа сохраняет ведущие нули.",
+    "example": "import pandas as pd\nfrom io import StringIO\nprint(pd.read_csv(StringIO(\"id\\n001\\n\"),dtype={\"id\":\"string\"}))",
+    "url": "https://pandas.pydata.org/docs/user_guide/io.html"
+  },
+  {
+    "topic": "joins-data",
+    "library": "pandas",
+    "name": "pandas.concat",
+    "signature": "concat(objs, *, axis=0, …)",
+    "description": "Объединяет таблицы вдоль оси. При склейке строк ключи источников можно сохранить через keys.",
+    "example": "import pandas as pd\nprint(pd.concat([pd.Series([1]),pd.Series([2])],keys=[\"a\",\"b\"]))",
+    "url": "https://pandas.pydata.org/docs/user_guide/merging.html"
+  },
+  {
+    "topic": "group-data",
+    "library": "pandas",
+    "name": "DataFrame.pivot_table",
+    "signature": "pivot_table(values=…, index=…, columns=…, aggfunc=…, …)",
+    "description": "Строит сводную таблицу. Повторный ключ агрегируется по заданному правилу.",
+    "example": "import pandas as pd\ndf = pd.DataFrame({\"shop\":[\"a\",\"a\"],\"day\":[1,1],\"v\":[2,3]})\nprint(df.pivot_table(values=\"v\", index=\"shop\", columns=\"day\", aggfunc=\"sum\"))",
+    "url": "https://pandas.pydata.org/docs/user_guide/reshaping.html"
+  },
+  {
+    "topic": "group-data",
+    "library": "pandas",
+    "name": "SeriesGroupBy.transform",
+    "signature": "transform(func, …)",
+    "description": "Сопоставляет результат группового расчёта каждой входной строке.",
+    "example": "import pandas as pd\nx = pd.Series([1,3,7])\nprint(x.groupby([\"a\",\"a\",\"b\"]).transform(\"mean\"))",
+    "url": "https://pandas.pydata.org/docs/user_guide/groupby.html"
+  },
+  {
+    "topic": "features",
+    "library": "pandas",
+    "name": "pandas.get_dummies",
+    "signature": "get_dummies(data, …)",
+    "description": "Кодирует категории отдельными индикаторами. Зафиксируй словарь колонок на обучении.",
+    "example": "import pandas as pd\nprint(pd.get_dummies([\"a\",\"b\",\"a\"],dtype=int))",
+    "url": "https://pandas.pydata.org/docs/user_guide/reshaping.html"
+  },
+  {
+    "topic": "time-data",
+    "library": "pandas",
+    "name": "pandas.merge_asof",
+    "signature": "merge_asof(left, right, on=…, direction=…, …)",
+    "description": "Находит ближайшую запись по отсортированному ключу. Для строго предшествующего события запрети точное совпадение.",
+    "example": "import pandas as pd\na = pd.DataFrame({\"t\":[2,3]})\nb = pd.DataFrame({\"t\":[1,2],\"x\":[7,9]})\nprint(pd.merge_asof(a,b,on=\"t\",allow_exact_matches=False))",
+    "url": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html"
+  },
+  {
+    "topic": "polars",
+    "library": "Polars",
+    "name": "LazyFrame.explain",
+    "signature": "explain(…, optimized=True, …)",
+    "description": "Показывает план выполнения. Проверь, насколько рано применяются фильтры и отбор колонок.",
+    "example": "import polars as pl\nprint(pl.DataFrame({\"x\":[1,2]}).lazy().filter(pl.col(\"x\")>1).explain())",
+    "url": "https://docs.pola.rs/user-guide/lazy/using/"
+  },
+  {
+    "topic": "polars",
+    "library": "Polars",
+    "name": "LazyFrame.collect",
+    "signature": "collect(…, engine=…, …)",
+    "description": "Выполняет ленивый план и материализует таблицу. Для замера времени учитывай этот шаг.",
+    "example": "import polars as pl\nprint(pl.DataFrame({\"x\":[1,2]}).lazy().select(pl.col(\"x\").sum()).collect())",
+    "url": "https://docs.pola.rs/user-guide/lazy/using/"
+  },
+  {
+    "topic": "polars",
+    "library": "Polars",
+    "name": "Expr.fill_nan",
+    "signature": "fill_nan(value)",
+    "description": "Заменяет вещественные NaN. Для отсутствующих значений null есть отдельный метод fill_null.",
+    "example": "import polars as pl\nprint(pl.DataFrame({\"x\":[None,float(\"nan\"),1.]}).select(pl.col(\"x\").fill_nan(0)))",
+    "url": "https://docs.pola.rs/user-guide/expressions/missing-data/"
+  },
+  {
+    "topic": "arrow",
+    "library": "PyArrow",
+    "name": "pyarrow.table",
+    "signature": "table(data, …)",
+    "description": "Создаёт колоночную таблицу. Для стабильных типов передай явную схему.",
+    "example": "import pyarrow as pa\nprint(pa.table({\"id\":[\"01\",\"02\"]}).schema)",
+    "url": "https://arrow.apache.org/docs/python/data.html"
+  },
+  {
+    "topic": "arrow",
+    "library": "PyArrow",
+    "name": "pyarrow.parquet.write_table",
+    "signature": "write_table(table, where, row_group_size=None, …)",
+    "description": "Записывает таблицу в Parquet. Размер группы задаётся числом строк.",
+    "example": "import pyarrow as pa\nimport pyarrow.parquet as pq\nbuf = pa.BufferOutputStream()\npq.write_table(pa.table({\"id\":[1,2]}),buf,compression=None)\nprint(buf.getvalue().size)",
+    "url": "https://arrow.apache.org/docs/python/parquet/parquet.html"
+  },
+  {
+    "topic": "scipy",
+    "library": "SciPy",
+    "name": "scipy.stats.bootstrap",
+    "signature": "bootstrap(data, statistic, *, …)",
+    "description": "Оценивает доверительный интервал по повторным выборкам с возвращением. Выборки передаются кортежем.",
+    "example": "from scipy.stats import bootstrap\nimport numpy as np\nprint(bootstrap(([1,2,4,8],),np.mean,method=\"percentile\",rng=np.random.default_rng(42),n_resamples=500).confidence_interval)",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html"
+  },
+  {
+    "topic": "scipy",
+    "library": "SciPy",
+    "name": "scipy.stats.norm.sf",
+    "signature": "sf(x, loc=0, scale=1)",
+    "description": "Вычисляет вероятность правого хвоста нормального распределения. Сохраняет точность при больших положительных аргументах.",
+    "example": "from scipy.stats import norm\nprint(norm.sf(10))",
+    "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.norm.html"
+  },
+  {
+    "topic": "statsmodels",
+    "library": "statsmodels",
+    "name": "statsmodels.api.add_constant",
+    "signature": "add_constant(data, prepend=True, has_constant='skip')",
+    "description": "Добавляет столбец единиц для свободного члена. Проверь наличие уже постоянных столбцов.",
+    "example": "import statsmodels.api as sm\nprint(sm.add_constant([2,4,6]))",
+    "url": "https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLS.html"
+  },
+  {
+    "topic": "statsmodels",
+    "library": "statsmodels",
+    "name": "statsmodels.api.OLS",
+    "signature": "OLS(endog, exog=None, …)",
+    "description": "Строит линейную модель методом наименьших квадратов. Первый аргумент — отклик. Оценивание запускается методом fit.",
+    "example": "import statsmodels.api as sm\nprint(sm.OLS([2,5,8],sm.add_constant([1,2,3])).fit().params)",
+    "url": "https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLS.html"
+  }
+]

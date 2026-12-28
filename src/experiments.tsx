@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 export function LearningExperiment({ topic }: { topic: string }) {
+  if (topic === 'broadcast') return <BroadcastExperiment/>;
+  if (topic === 'feature-store') return <HistoryExperiment/>;
   if (topic === 'power') return <SamplePlanner/>;
   if (topic === 'experiments') return <TrafficBalance/>;
   if (topic === 'cuped') return <VarianceReduction/>;
@@ -25,6 +27,54 @@ export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'sql-window-advanced') return <WindowFrameExperiment/>;
   if (topic === 'sql-analytics') return <RetentionExperiment/>;
   return null;
+}
+
+function BroadcastExperiment() {
+  const [size, setSize] = useState(1000);
+  const [column, setColumn] = useState(true);
+  const elements = column ? size * size : size;
+  return <section className="experiment">
+    <h3>Сколько памяти займёт ошибка прогноза?</h3>
+    <p>Ответы имеют форму ({size},). Измени форму прогноза и сравни размер массива разностей при float64.</p>
+    <div className="experiment-controls">
+      <label>Строк в пакете <b>{size.toLocaleString('ru-RU')}</b>
+        <input type="range" min="1000" max="100000" step="1000" value={size} onChange={e=>setSize(+e.target.value)}/>
+      </label>
+    </div>
+    <div className="tabs">
+      <button aria-pressed={column} className={column?'active':''} onClick={()=>setColumn(true)}>Столбец (n, 1)</button>
+      <button aria-pressed={!column} className={!column?'active':''} onClick={()=>setColumn(false)}>Вектор (n,)</button>
+    </div>
+    <div className="experiment-result" aria-live="polite">
+      <span>Форма разности <b>{column?'(n, n)':'(n,)'}</b></span>
+      <span>Элементов <b>{elements.toLocaleString('ru-RU')}</b></span>
+      <span>Объём <b>{(elements*8/1e6).toLocaleString('ru-RU')} МБ</b></span>
+    </div>
+    <p>{column?'Каждый прогноз сравнивается со всеми ответами.':'Прогноз и ответ сопоставлены по позиции.'}</p>
+  </section>;
+}
+
+function HistoryExperiment() {
+  const [time, setTime] = useState(12);
+  const history = [{event: 8, published: 9, score: 3}, {event: 10, published: 13, score: 4}, {event: 14, published: 16, score: 5}];
+  const last = history.filter(row => row.published < time).at(-1);
+  return <section className="experiment">
+    <h3>Какой рейтинг видел сервис?</h3>
+    <p>При совпадении времени публикации и запроса порядок неизвестен. Используй только обновления, опубликованные строго раньше запроса.</p>
+    <div className="experiment-controls">
+      <label>Запрос в <b>{time}:00</b>
+        <input type="range" min="8" max="18" value={time} onChange={e=>setTime(+e.target.value)}/>
+      </label>
+    </div>
+    <div className="markdown"><table>
+      <thead><tr><th>Отзыв</th><th>Публикация</th><th>Рейтинг</th><th>На момент запроса</th></tr></thead>
+      <tbody>{history.map(row=><tr key={row.event}>
+        <td>{row.event}:00</td><td>{row.published}:00</td><td>{row.score}</td>
+        <td>{row===last?<strong>Используется</strong>:row.published<time?'Устарел':row.event<time?'Ожидает публикации':'Ещё недоступен'}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <div className="experiment-result" aria-live="polite"><span>Признак модели <b>{last?.score ?? 'Нет истории'}</b></span></div>
+  </section>;
 }
 
 function SamplePlanner() {

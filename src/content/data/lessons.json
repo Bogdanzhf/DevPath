@@ -1,0 +1,562 @@
+{
+  "numpy": {
+    "objectives": [
+      "Выбирать dtype и ось агрегации, отличать представления от копий"
+    ],
+    "sources": [
+      {
+        "label": "NumPy · копии и представления",
+        "href": "https://numpy.org/doc/stable/user/basics.copies.html"
+      },
+      {
+        "label": "NumPy · согласование размерностей",
+        "href": "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько байт занимают элементы массива (50,4) float64?",
+        "answer": "1600",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "50 × 4 × 8."
+      },
+      {
+        "prompt": "Форма среднего (3,2) по axis=0 с keepdims?",
+        "answer": "1;2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Первая ось сохраняется с длиной 1."
+      },
+      {
+        "prompt": "Что разделяет память с одномерным ndarray x из 5 чисел?",
+        "answer": "x[1:3]",
+        "options": [
+          "x[[1,2]]",
+          "x[1:3]"
+        ],
+        "explanation": "Чтение по массиву индексов создаёт копию."
+      }
+    ]
+  },
+  "broadcast": {
+    "objectives": [
+      "Согласовывать формы и обрабатывать нулевые знаменатели"
+    ],
+    "sources": [
+      {
+        "label": "NumPy · согласование размерностей",
+        "href": "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+      },
+      {
+        "label": "NumPy · деление",
+        "href": "https://numpy.org/doc/stable/reference/generated/numpy.divide.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько элементов у разности (50,1) и (50,)?",
+        "answer": "2500",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Получается (50,50)."
+      },
+      {
+        "prompt": "Размер результата (2,1,3) + (4,3)?",
+        "answer": "2;4;3",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Оси выравниваются справа."
+      },
+      {
+        "prompt": "Где можно ограничить само деление?",
+        "answer": "np.divide с where и out",
+        "options": [
+          "Второй аргумент np.where",
+          "np.divide с where и out"
+        ],
+        "explanation": "Аргументы np.where вычисляются заранее."
+      }
+    ]
+  },
+  "pandas": {
+    "objectives": [
+      "Управлять выравниванием, метками и присваиванием в pandas 3"
+    ],
+    "sources": [
+      {
+        "label": "pandas · копирование при записи",
+        "href": "https://pandas.pydata.org/docs/user_guide/copy_on_write.html"
+      },
+      {
+        "label": "pandas · пропуски",
+        "href": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько строк у loc[10:20] при индексе 10,20,30?",
+        "answer": "2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Правая метка включена."
+      },
+      {
+        "prompt": "Сколько строк выбирает iloc[1:3] из четырёх?",
+        "answer": "2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Позиции 1 и 2."
+      },
+      {
+        "prompt": "Как Series сопоставляется со строками при присваивании колонке?",
+        "answer": "По меткам индекса",
+        "options": [
+          "По меткам индекса",
+          "Всегда по позиции"
+        ],
+        "explanation": "Индексы выравниваются."
+      }
+    ]
+  },
+  "ingestion": {
+    "objectives": [
+      "Проверять CSV, единицы измерения, дубли и целостность ключей"
+    ],
+    "sources": [
+      {
+        "label": "pandas · чтение и запись",
+        "href": "https://pandas.pydata.org/docs/user_guide/io.html"
+      },
+      {
+        "label": "pandas · пропуски",
+        "href": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Суммы блоков 10 и 90 при размерах 1 и 9. Среднее?",
+        "answer": "10",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "100 / 10."
+      },
+      {
+        "prompt": "90 строк, из них 5 брака и ещё 3 повтора. Остаток?",
+        "answer": "82",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Категории в условии не пересекаются."
+      },
+      {
+        "prompt": "Как сохранить 0012?",
+        "answer": "Задать строковый тип при чтении",
+        "options": [
+          "Привести уже загруженное число к str",
+          "Задать строковый тип при чтении"
+        ],
+        "explanation": "Ведущие нули теряются при числовом разборе."
+      }
+    ]
+  },
+  "joins-data": {
+    "objectives": [
+      "Предотвращать размножение строк и находить отсутствующие ключи"
+    ],
+    "sources": [
+      {
+        "label": "pandas · соединения",
+        "href": "https://pandas.pydata.org/docs/user_guide/merging.html"
+      },
+      {
+        "label": "pandas · merge_asof",
+        "href": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "У ключа 3 строки слева и 4 справа. Сколько пар?",
+        "answer": "12",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Декартово произведение внутри ключа."
+      },
+      {
+        "prompt": "Для четырёх левых строк нет совпадений. Размер left join?",
+        "answer": "4",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Каждая строка сохраняется."
+      },
+      {
+        "prompt": "Ключ уникален только справа. Какой validate выбрать?",
+        "answer": "many_to_one",
+        "options": [
+          "many_to_one",
+          "one_to_many"
+        ],
+        "explanation": "Многим строкам фактов соответствует одна запись справочника."
+      }
+    ]
+  },
+  "group-data": {
+    "objectives": [
+      "Различать agg, transform и pivot, сохранять знаменатель"
+    ],
+    "sources": [
+      {
+        "label": "pandas · группировка",
+        "href": "https://pandas.pydata.org/docs/user_guide/groupby.html"
+      },
+      {
+        "label": "pandas · изменение формы",
+        "href": "https://pandas.pydata.org/docs/user_guide/reshaping.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Группа [5, пропуск, 8]. Введи size и count.",
+        "answer": "3;2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Пропуск учитывается в размере."
+      },
+      {
+        "prompt": "Итоговая конверсия 1/2 и 9/10?",
+        "answer": "10/12",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Вес равен числу возможностей."
+      },
+      {
+        "prompt": "Как сохранить по строке на объявление?",
+        "answer": "transform",
+        "options": [
+          "transform",
+          "agg"
+        ],
+        "explanation": "Результат выровнен по исходным строкам."
+      }
+    ]
+  },
+  "eda": {
+    "objectives": [
+      "Отделять ошибки измерения от реальных сдвигов"
+    ],
+    "sources": [
+      {
+        "label": "NIST · EDA",
+        "href": "https://www.itl.nist.gov/div898/handbook/eda/eda.htm"
+      },
+      {
+        "label": "pandas · пропуски",
+        "href": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "У 18 из 90 строк нет цены. Доля?",
+        "answer": "0.2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "18/90."
+      },
+      {
+        "prompt": "Два равных сегмента со средними 4 и 10. Общее среднее?",
+        "answer": "7",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Среднее с равными весами."
+      },
+      {
+        "prompt": "Что проверить при резком росте качества?",
+        "answer": "Время доступности признака",
+        "options": [
+          "Только размер файла",
+          "Время доступности признака"
+        ],
+        "explanation": "Признаки будущего могут содержать ответ."
+      }
+    ]
+  },
+  "features": {
+    "objectives": [
+      "Обучать преобразования только на доступной истории"
+    ],
+    "sources": [
+      {
+        "label": "scikit-learn · утечки",
+        "href": "https://scikit-learn.org/stable/common_pitfalls.html"
+      },
+      {
+        "label": "pandas · пропуски",
+        "href": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Медиана train=[1,3,7]. Чем заполнить пропуск теста при медианном правиле?",
+        "answer": "3",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Тест не влияет на оценку."
+      },
+      {
+        "prompt": "2 успеха из 4, m=6, общая доля 0,1. Сглаженная оценка?",
+        "answer": "0.26",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "(2+0,6)/10."
+      },
+      {
+        "prompt": "Когда подбирать параметры заполнения при кросс-валидации?",
+        "answer": "Внутри каждого обучающего фолда",
+        "options": [
+          "Внутри каждого обучающего фолда",
+          "До разбиения по всей таблице"
+        ],
+        "explanation": "Статистики валидации не должны менять обучение."
+      }
+    ]
+  },
+  "time-data": {
+    "objectives": [
+      "Строить лаги, временные окна и исторические срезы"
+    ],
+    "sources": [
+      {
+        "label": "pandas · время",
+        "href": "https://pandas.pydata.org/docs/user_guide/timeseries.html"
+      },
+      {
+        "label": "pandas · merge_asof",
+        "href": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Времена 1, 3, 5, 6. Сколько входит в [3,6)?",
+        "answer": "2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "3 и 5."
+      },
+      {
+        "prompt": "Прогноз в день 20, метка доступна через 7 дней включительно. Последний допустимый день обучения?",
+        "answer": "13",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "13+7=20."
+      },
+      {
+        "prompt": "Как выбрать прошлую версию?",
+        "answer": "backward",
+        "options": [
+          "nearest",
+          "backward"
+        ],
+        "explanation": "Ближайшая запись может оказаться будущей."
+      }
+    ]
+  },
+  "polars": {
+    "objectives": [
+      "Разбирать план вычислений и различать null и NaN"
+    ],
+    "sources": [
+      {
+        "label": "Polars · ленивые вычисления",
+        "href": "https://docs.pola.rs/user-guide/lazy/using/"
+      },
+      {
+        "label": "Polars · пропуски",
+        "href": "https://docs.pola.rs/user-guide/expressions/missing-data/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "В колонке [null, NaN, 1.0] сколько null?",
+        "answer": "1",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "NaN считается отдельно."
+      },
+      {
+        "prompt": "Три строки, две группы. Сколько строк у среднего через over с обычным отображением?",
+        "answer": "3",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "По значению на строку."
+      },
+      {
+        "prompt": "Что материализует ленивый план?",
+        "answer": "collect",
+        "options": [
+          "collect",
+          "explain"
+        ],
+        "explanation": "explain показывает план."
+      }
+    ]
+  },
+  "arrow": {
+    "objectives": [
+      "Проектировать схему и читать нужные столбцы"
+    ],
+    "sources": [
+      {
+        "label": "Arrow · модель данных",
+        "href": "https://arrow.apache.org/docs/python/data.html"
+      },
+      {
+        "label": "Arrow · Parquet",
+        "href": "https://arrow.apache.org/docs/python/parquet/parquet.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "1000 строк, размер группы 300. Сколько групп при обычной последовательной записи одной таблицы?",
+        "answer": "4",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Три полные и остаток."
+      },
+      {
+        "prompt": "Сколько пропусков в Arrow-массиве [None, 0, None]?",
+        "answer": "2",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Ноль является значением."
+      },
+      {
+        "prompt": "Что ограничивает набор читаемых колонок?",
+        "answer": "columns",
+        "options": [
+          "row_group_size",
+          "columns"
+        ],
+        "explanation": "Группа ограничивает число строк при записи."
+      }
+    ]
+  },
+  "scipy": {
+    "objectives": [
+      "Переводить дизайн эксперимента в вызов статистического критерия"
+    ],
+    "sources": [
+      {
+        "label": "SciPy · t-критерий",
+        "href": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html"
+      },
+      {
+        "label": "SciPy · бутстрэп",
+        "href": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Разность средних 3, SE=2. Значение t?",
+        "answer": "1.5",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "3/2."
+      },
+      {
+        "prompt": "Исходный интервал B−A равен [−1,3]. Интервал A−B?",
+        "answer": "-3;1",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Меняем знаки и порядок."
+      },
+      {
+        "prompt": "Как включить Уэлча?",
+        "answer": "equal_var=False",
+        "options": [
+          "paired=True в ttest_ind",
+          "equal_var=False"
+        ],
+        "explanation": "Вклад каждой группы в ошибку оценивается отдельно."
+      }
+    ]
+  },
+  "statsmodels": {
+    "objectives": [
+      "Оценивать коэффициенты, остатки и неопределённость"
+    ],
+    "sources": [
+      {
+        "label": "statsmodels · МНК",
+        "href": "https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLS.html"
+      },
+      {
+        "label": "NIST · критерий для двух выборок",
+        "href": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Четыре категории и константа. Сколько индикаторов оставить с базовым уровнем?",
+        "answer": "3",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Один уровень задаётся константой."
+      },
+      {
+        "prompt": "Свободный член 2, наклон 3, x=4. Прогноз?",
+        "answer": "14",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "2+3×4."
+      },
+      {
+        "prompt": "Что меняет HC3 при том же дизайне?",
+        "answer": "Оценку ковариации коэффициентов",
+        "options": [
+          "Сам вектор коэффициентов МНК",
+          "Оценку ковариации коэффициентов"
+        ],
+        "explanation": "Меняется оценка неопределённости."
+      }
+    ]
+  },
+  "feature-store": {
+    "objectives": [
+      "Собирать выборку для ранжирования без подсматривания в будущее"
+    ],
+    "sources": [
+      {
+        "label": "pandas · merge_asof",
+        "href": "https://pandas.pydata.org/docs/reference/api/pandas.merge_asof.html"
+      },
+      {
+        "label": "scikit-learn · утечки",
+        "href": "https://scikit-learn.org/stable/common_pitfalls.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Три выдачи по пять уникальных кандидатов. Число строк?",
+        "answer": "15",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "Зерно — кандидат в конкретной выдаче."
+      },
+      {
+        "prompt": "Запрос в час 30, окно 24 часа и задержка 2 часа. Когда готова метка?",
+        "answer": "56",
+        "math": true,
+        "tolerance": 0.000001,
+        "explanation": "30+24+2."
+      },
+      {
+        "prompt": "Единица разбиения для проверки ранжирования?",
+        "answer": "Запрос со всеми кандидатами",
+        "options": [
+          "Отдельная строка кандидата",
+          "Запрос со всеми кандидатами"
+        ],
+        "explanation": "Сравниваемые объекты должны оставаться в одной части."
+      }
+    ]
+  }
+}

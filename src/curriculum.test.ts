@@ -16,12 +16,41 @@ import { sqlDatasets, sqlDatasetVariants } from './content/sql/datasets';
 import { sqlReference } from './content/sql/reference';
 import { mathDetails } from './content/math';
 import { statsDetails } from './content/stats';
+import { dataDetails } from './content/data';
+import { dataLabGuides } from './content/data/exercises';
+import dataReference from './content/data/reference.json';
+import { lessonDetails, loadLessonSections } from './content/lesson-details';
 import { statsLabGuides } from './content/stats/exercises';
 import { mathExercises, mathLabGuides } from './content/math/exercises';
 import { mathAnswerMatches } from './math-answer';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
+  it('первые восемь глав содержат читаемые уроки и практику для каждой темы', async () => {
+    const covered = ['python','advanced','algorithms','backend','sql','math','stats','data'];
+    for (const {id} of topics.filter(topic => covered.includes(topic.area))) {
+      const sections = await loadLessonSections(id);
+      expect(sections.length, id).toBeGreaterThanOrEqual(5);
+      expect(sections.every(section => section.title.trim() && section.markdown.trim()), id).toBe(true);
+      expect(lessonDetails[id].sources.length, id).toBeGreaterThan(0);
+      expect(exercises.filter(task => task.topic === id).length, id).toBeGreaterThanOrEqual(2);
+      const prompts = lessons.find(lesson => lesson.id === id)!.questions.map(q => q.prompt);
+      expect(prompts.length, id).toBeGreaterThanOrEqual(3);
+      expect(new Set(prompts).size, id).toBe(prompts.length);
+    }
+  });
+  it('практика и справочник Data Science привязаны к урокам с примерами', () => {
+    for (const detail of Object.values(dataDetails)) {
+      expect(detail.sections.some(section => section.markdown.includes('~~~python'))).toBe(true);
+    }
+    for (const entry of dataReference) {
+      expect(dataDetails[entry.topic]).toBeDefined();
+      expect(entry.description).toMatch(/[А-Яа-яЁё]/);
+    }
+    for (const task of exercises.filter(task => dataDetails[task.topic] && task.kind === 'Лабораторная')) {
+      expect(dataLabGuides[task.id].stages.length).toBeGreaterThanOrEqual(3);
+    }
+  });
   it('связывает статистику с практикой, расчётами и маршрутом буткемпа', () => {
     const route = bootcampStages.flatMap(stage => stage.ids);
     for (const topic of topics.filter(topic => topic.area === 'stats')) {

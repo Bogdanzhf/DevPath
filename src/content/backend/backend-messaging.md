@@ -31,3 +31,23 @@ print(apply_event(seen, balance, event))
 
 ## Практический pipeline
 Сервис заказов создаёт order и OrderCreated в SQLite в одной транзакции; relay читает outbox, broker подаёт duplicate, consumer применяет событие ровно один раз по idempotency. Для интеграции с реальным брокером отдельно проверяются reconnect, visibility/ACK, retention, poison message, DLQ и мониторинг lag. Не сохраняйте токены и секреты в payload.
+
+
+## Сбой между отправкой и ACK
+
+Представь, что обработчик записал бонус и завершился до подтверждения сообщения. Брокер пришлёт событие повторно. Если отметить сообщение обработанным до записи бонуса отдельной транзакцией, сбой между записями приведёт к потере бонуса. Помести уникальную запись о событии и локальное изменение в одну транзакцию. Подтверждай сообщение после фиксации.
+
+~~~python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE credits(event_id TEXT PRIMARY KEY, amount INTEGER)")
+for key, value in [("a", 30), ("a", 30), ("b", 20)]:
+    with db:
+        db.execute("INSERT INTO credits VALUES (?, ?) ON CONFLICT(event_id) DO NOTHING",
+                   (key, value))
+print(db.execute("SELECT SUM(amount) FROM credits").fetchone()[0])
+db.close()
+~~~
+
+Журнал в примере сам служит балансом. Для отдельного счётчика меняй его только при фактической вставке. Один идентификатор с разными суммами требует расследования конфликта. При отправке во внешнюю систему локальная транзакция не охватывает сеть. Передавай устойчивый ключ идемпотентности и сверяй состояние операции после неопределённого ответа.

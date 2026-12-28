@@ -2,7 +2,7 @@
 
 Русскоязычная платформа персонального обучения Python, Backend, Data Science и ML. Автор — [Bogdanzhf](https://github.com/Bogdanzhf). Доступны учебная карта, приоритетный маршрут Avito DS Bootcamp, уроки, практика Python и SQL, пробное интервью, справочник и локальное сохранение прогресса.
 
-Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены семь из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md), [Математика](docs/math.md) и [Статистика и аналитика](src/content/stats/).
+Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены восемь из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md), [Математика](docs/math.md), [Статистика и аналитика](src/content/stats/) и [Data Science](src/content/data/).
 
 ## Запуск
 
@@ -22,9 +22,9 @@ npm run test:pages
 npm run preview
 ```
 
-Проверка эталонных решений всех упражнений: `npm run test:exercises`. Для базовых задач требуется локальный CPython 3.14+ с NumPy и pandas, путь можно задать переменной `DEVPATH_TEST_PYTHON`. Для практики Backend установи окружение из `labs/backend` командой `poetry install`. Проверка использует его `.venv` при наличии или интерпретатор из `DEVPATH_BACKEND_PYTHON`.
+Проверка эталонных решений всех упражнений: `npm run test:exercises`. Для базовых задач требуется локальный CPython 3.14+ с NumPy, pandas, SciPy, statsmodels, Polars и PyArrow, путь можно задать переменной `DEVPATH_TEST_PYTHON`. Для практики Backend установи окружение из `labs/backend` командой `poetry install`. Проверка использует его `.venv` при наличии или интерпретатор из `DEVPATH_BACKEND_PYTHON`.
 
-Прогресс сохраняется в localStorage текущего браузера. Для подробных уроков учитываются прочитанные разделы, для справочника — явно отмеченные изученные карточки. Раздел «Мой прогресс» поддерживает экспорт/импорт JSON, включая сохранения первой версии. Python запускается в Web Worker через закреплённый Pyodide 314.0.8. Ядро, NumPy, pandas и их зависимости автоматически подготавливаются перед локальным запуском и сборкой сайта. Дополнительные пакеты доступны через CDN. SQL-задачи выполняются на отдельной учебной SQLite. Задания с потоками, процессами, FastAPI, SQLAlchemy и gRPC выполняются в локальном CPython: DevPath формирует Python-файл с проверками и импортирует JSON-отчёт после запуска. Для Backend интерфейс выдаёт закреплённые файлы Poetry.
+Прогресс сохраняется в localStorage текущего браузера. Для подробных уроков учитываются прочитанные разделы, для справочника — явно отмеченные изученные карточки. Раздел «Мой прогресс» поддерживает экспорт/импорт JSON, включая сохранения первой версии. Python запускается в Web Worker через закреплённый Pyodide 314.0.8. Ядро, NumPy, pandas, SciPy, statsmodels, Polars, PyArrow и их зависимости автоматически подготавливаются перед локальным запуском и сборкой сайта. Дополнительные пакеты доступны через CDN. SQL-задачи выполняются на отдельной учебной SQLite. Задания с потоками, процессами, FastAPI, SQLAlchemy и gRPC выполняются в локальном CPython: DevPath формирует Python-файл с проверками и импортирует JSON-отчёт после запуска. Для Backend интерфейс выдаёт закреплённые файлы Poetry.
 
 ## GitHub Pages
 
