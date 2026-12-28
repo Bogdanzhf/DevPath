@@ -442,7 +442,7 @@ function App() {
   return <div className="app top-layout">
     <header className="site-header">
       <div className="header-inner">
-        <button className="brand" onClick={() => go('home')}><div className="brand-mark"><Code2 size={25}/></div><span>DevPath<span>.</span></span></button>
+        <button className="brand" onClick={() => go('home')}><img className="brand-mark" src="./icons/devpath.svg" alt="" /><span>DevPath<span>.</span></span></button>
         <div className="global-search"><Search size={19}/><input aria-label="Поиск по темам" placeholder="Поиск по темам и технологиям" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="Очистить поиск" onClick={()=>setQuery('')}><X size={15}/></button>}{query.trim()&&<div className="search-results">{results.length?results.map(t=><button key={t.id} onClick={()=>go(`lesson/${t.id}`)}><span>{t.title}</span><ChevronRight size={16}/></button>):<span>Ничего не найдено</span>}</div>}</div>
         <div className="header-tools"><span className="version">Python 3.14</span><button className="theme-toggle" title={progress.theme==='light'?'Тёмная тема':'Светлая тема'} aria-label={progress.theme==='light'?'Тёмная тема':'Светлая тема'} onClick={()=>update(p=>({...p,theme:p.theme==='light'?'dark':'light'}))}>{progress.theme==='light'?<Moon size={20}/>:<Sun size={20}/>}</button><button className="profile" title="Личный прогресс" onClick={()=>go('progress')}>БЖ</button></div>
       </div>

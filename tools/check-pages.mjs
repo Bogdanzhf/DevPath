@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.py':'text/plain; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png','.json':'application/json','.wasm':'application/wasm','.zip':'application/zip'};
 
+mime['.webmanifest']='application/manifest+json';
+
 // Mimic a GitHub Pages project site: only static files at a non-root prefix.
 export async function servePages(prefix='/DevPath/') {
   const server=createServer(async (request,response)=>{
@@ -42,7 +44,19 @@ async function checkPages() {
       if(reference.startsWith('#'))continue;
       const response=await get(reference);
       if(!response)continue;
-      if(new URL(response.url).pathname.endsWith('.css')){
+      if(response.headers.get('content-type')==='application/manifest+json'){
+        const manifest=await response.json();
+        for(const key of ['start_url','scope']){
+          if(new URL(manifest[key],response.url).href!==pages.url)throw Error(`Invalid manifest ${key}`);
+        }
+        for(const icon of manifest.icons){
+          const resource=await get(icon.src,response.url);
+          const png=Buffer.from(await resource.arrayBuffer());
+          if(png.toString('ascii',1,4)!=='PNG'||icon.sizes!==`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`){
+            throw Error(`Invalid manifest icon: ${icon.src}`);
+          }
+        }
+      }else if(new URL(response.url).pathname.endsWith('.css')){
         const css=await response.text();
         for(const [,asset] of css.matchAll(/url\(\s*["']?([^\s"')]+)["']?\s*\)/g)){
           if(!asset.startsWith('data:'))await get(asset,response.url);
