@@ -9,7 +9,7 @@ const dest = resolve(root, 'public/pyodide');
 const {version} = JSON.parse(await readFile(resolve(source, 'package.json'), 'utf8'));
 const cdn = `https://cdn.jsdelivr.net/pyodide/v${version}/full/`;
 const lock = JSON.parse(await readFile(resolve(source, 'pyodide-lock.json'), 'utf8'));
-const selected = new Set(['numpy', 'pandas', 'scipy', 'statsmodels', 'polars', 'pyarrow']);
+const selected = new Set(['numpy', 'pandas', 'scipy', 'statsmodels', 'polars', 'pyarrow', 'scikit-learn']);
 for (const name of selected) {
   for (const dependency of lock.packages[name].depends) selected.add(dependency);
 }

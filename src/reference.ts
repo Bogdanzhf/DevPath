@@ -1,9 +1,11 @@
+import { mlReference } from './content/ml/reference';
 import dataReference from './content/data/reference.json';
 import { backendReference } from './content/backend/reference';
 import { sqlReference } from './content/sql/reference';
 
 export const reference = [
   ...dataReference,
+  ...mlReference,
   ...backendReference,
   ...sqlReference,
   { library:'heapq', name:'heapq.heapify', signature:'heapify(x)', description:'Преобразует список в min-heap на месте за O(n). На вершине находится наименьший элемент.', example:'import heapq\na=[8,2,5,1]\nheapq.heapify(a)\nprint(heapq.heappop(a))', url:'https://docs.python.org/3.14/library/heapq.html#heapq.heapify', topic:'heaps' },

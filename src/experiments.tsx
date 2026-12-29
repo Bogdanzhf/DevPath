@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 export function LearningExperiment({ topic }: { topic: string }) {
+  if (topic === 'metrics' || topic === 'calibration') return <ThresholdExperiment/>;
   if (topic === 'broadcast') return <BroadcastExperiment/>;
   if (topic === 'feature-store') return <HistoryExperiment/>;
   if (topic === 'power') return <SamplePlanner/>;
@@ -27,6 +28,44 @@ export function LearningExperiment({ topic }: { topic: string }) {
   if (topic === 'sql-window-advanced') return <WindowFrameExperiment/>;
   if (topic === 'sql-analytics') return <RetentionExperiment/>;
   return null;
+}
+
+const queue = [
+  [95, 1], [86, 0], [75, 1], [64, 1], [58, 0], [58, 1],
+  [49, 0], [35, 0], [29, 1], [22, 0], [14, 0], [6, 0],
+];
+
+function ThresholdExperiment() {
+  const [cut, setCut] = useState(60);
+  const [miss, setMiss] = useState(8);
+  const selected = queue.filter(([score]) => score >= cut);
+  const tp = selected.filter(([, label]) => label).length;
+  const fp = selected.length - tp;
+  const fn = queue.filter(([, label]) => label).length - tp;
+  const tn = queue.length - tp - fp - fn;
+  const pct = (n: number) => (100*n).toFixed(1).replace('.', ',') + '%';
+  return <section className="experiment">
+    <h3>Очередь модерации</h3>
+    <p>Порог включительный. Сравни 59% и 58%, затем попробуй найти минимальную стоимость ошибок. Ложная тревога стоит 2 единицы.</p>
+    <div className="experiment-controls">
+      <label>Порог <b>{cut}%</b><input type="range" min="0" max="100" value={cut} onChange={e=>setCut(+e.target.value)}/></label>
+      <label>Стоимость пропуска <b>{miss}</b><input type="range" min="1" max="20" value={miss} onChange={e=>setMiss(+e.target.value)}/></label>
+    </div>
+    <div className="queue-chart" aria-label="Прогноз и результат по каждому объявлению">
+      {queue.map(([score, label],i)=><div key={i} className={score>=cut?'queued':''}>
+        <b>{score}%</b><span>{score>=cut ? (label?'TP':'FP') : (label?'FN':'TN')}</span>
+      </div>)}
+    </div>
+    <p>В рамке — отправленные на проверку. TP — нашли нарушение, FP — ложная тревога, FN — пропустили, TN — верно разрешили.</p>
+    <div className="experiment-result" aria-live="polite">
+      <span>На проверке <b>{selected.length} из {queue.length}</b></span>
+      <span>Precision <b>{selected.length ? pct(tp/selected.length) : 'нет проверок'}</b></span>
+      <span>Recall <b>{pct(tp/(tp+fn))}</b></span>
+      <span>F1 <b>{pct(2*tp/(2*tp+fp+fn))}</b></span>
+      <span>Затраты <b>{fp} × 2 + {fn} × {miss} = {2*fp+miss*fn}</b></span>
+    </div>
+    <p>Нашли {tp}, пропустили {fn}, ложных тревог {fp}, верно разрешили {tn}. На другой выборке оптимальный порог может измениться.</p>
+  </section>;
 }
 
 function BroadcastExperiment() {

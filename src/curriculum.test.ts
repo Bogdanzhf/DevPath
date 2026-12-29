@@ -19,6 +19,9 @@ import { statsDetails } from './content/stats';
 import { dataDetails } from './content/data';
 import { dataLabGuides } from './content/data/exercises';
 import dataReference from './content/data/reference.json';
+import { mlDetails } from './content/ml';
+import { mlLabGuides, mlExercises } from './content/ml/exercises';
+import { mlReference } from './content/ml/reference';
 import { lessonDetails, loadLessonSections } from './content/lesson-details';
 import { statsLabGuides } from './content/stats/exercises';
 import { mathExercises, mathLabGuides } from './content/math/exercises';
@@ -26,8 +29,8 @@ import { mathAnswerMatches } from './math-answer';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
-  it('первые восемь глав содержат читаемые уроки и практику для каждой темы', async () => {
-    const covered = ['python','advanced','algorithms','backend','sql','math','stats','data'];
+  it('первые девять глав содержат читаемые уроки и практику для каждой темы', async () => {
+    const covered = ['python','advanced','algorithms','backend','sql','math','stats','data','ml'];
     for (const {id} of topics.filter(topic => covered.includes(topic.area))) {
       const sections = await loadLessonSections(id);
       expect(sections.length, id).toBeGreaterThanOrEqual(5);
@@ -37,6 +40,33 @@ describe('учебная карта', () => {
       const prompts = lessons.find(lesson => lesson.id === id)!.questions.map(q => q.prompt);
       expect(prompts.length, id).toBeGreaterThanOrEqual(3);
       expect(new Set(prompts).size, id).toBe(prompts.length);
+    }
+  });
+  it('связывает модели с расчётами, проверяемыми примерами и маршрутом', () => {
+    const route = bootcampStages.flatMap(stage => stage.ids);
+    const mlTopics = topics.filter(t => t.area === 'ml');
+    expect(Object.keys(mlDetails).sort()).toEqual(mlTopics.map(t => t.id).sort());
+    for (const {id,priority} of mlTopics) {
+      const {sections, sources, questions} = mlDetails[id];
+      expect(sections.some(s => s.markdown.includes('~~~python')), id).toBe(true);
+      expect(sources.length, id).toBeGreaterThanOrEqual(2);
+      expect(questions.filter(q => q.math).length, id).toBeGreaterThanOrEqual(2);
+      expect(mlReference.some(card => card.topic === id), id).toBe(true);
+      if (priority) expect(route).toContain(id);
+    }
+    expect(new Set(mlReference.map(card => card.name)).size).toBe(mlReference.length);
+    for (const card of mlReference) {
+      expect(mlDetails[card.topic]).toBeDefined();
+      expect(card.description).toMatch(/[А-Яа-яЁё]/);
+      expect(card.example).toContain('from sklearn.');
+    }
+    for (const task of mlExercises) {
+      expect(mlDetails[task.topic], task.id).toBeDefined();
+      expect(task.tests).toContain('assert ');
+      if (task.kind === 'Лабораторная') {
+        expect(mlLabGuides[task.id].stages.length).toBeGreaterThanOrEqual(3);
+        expect(mlLabGuides[task.id].acceptance.length).toBeGreaterThanOrEqual(3);
+      }
     }
   });
   it('практика и справочник Data Science привязаны к урокам с примерами', () => {

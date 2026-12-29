@@ -70,7 +70,7 @@ async function checkPages() {
       await resource.arrayBuffer();
     }
     const lock=await (await get('pyodide/pyodide-lock.json')).json();
-    for (const name of ['numpy','pandas','scipy','statsmodels','polars','pyarrow']) {
+    for (const name of ['numpy','pandas','scipy','statsmodels','polars','pyarrow','scikit-learn']) {
       if(lock.packages[name].file_name.startsWith('https://'))throw Error(`Package ${name} is missing from static distribution`);
     }
     for (const pkg of Object.values(lock.packages)) {

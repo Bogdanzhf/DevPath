@@ -2,7 +2,7 @@
 
 Русскоязычная платформа персонального обучения Python, Backend, Data Science и ML. Автор — [Bogdanzhf](https://github.com/Bogdanzhf). Доступны учебная карта, приоритетный маршрут Avito DS Bootcamp, уроки, практика Python и SQL, пробное интервью, справочник и локальное сохранение прогресса.
 
-Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены восемь из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md), [Математика](docs/math.md), [Статистика и аналитика](src/content/stats/) и [Data Science](src/content/data/).
+Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены девять из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md), [Математика](docs/math.md), [Статистика и аналитика](src/content/stats/), [Data Science](src/content/data/) и [Machine Learning](src/content/ml/).
 
 ## Запуск
 
@@ -22,9 +22,9 @@ npm run test:pages
 npm run preview
 ```
 
-Проверка эталонных решений всех упражнений: `npm run test:exercises`. Для базовых задач требуется локальный CPython 3.14+ с NumPy, pandas, SciPy, statsmodels, Polars и PyArrow, путь можно задать переменной `DEVPATH_TEST_PYTHON`. Для практики Backend установи окружение из `labs/backend` командой `poetry install`. Проверка использует его `.venv` при наличии или интерпретатор из `DEVPATH_BACKEND_PYTHON`.
+Проверка эталонных решений всех упражнений: `npm run test:exercises`. Для базовых задач требуется локальный CPython 3.14+ с NumPy, pandas, SciPy, statsmodels, Polars, PyArrow и scikit-learn 1.8.0, путь можно задать переменной `DEVPATH_TEST_PYTHON`. Для практики Backend установи окружение из `labs/backend` командой `poetry install`. Проверка использует его `.venv` при наличии или интерпретатор из `DEVPATH_BACKEND_PYTHON`.
 
-Прогресс сохраняется в localStorage текущего браузера. Для подробных уроков учитываются прочитанные разделы, для справочника — явно отмеченные изученные карточки. Раздел «Мой прогресс» поддерживает экспорт/импорт JSON, включая сохранения первой версии. Python запускается в Web Worker через закреплённый Pyodide 314.0.8. Ядро, NumPy, pandas, SciPy, statsmodels, Polars, PyArrow и их зависимости автоматически подготавливаются перед локальным запуском и сборкой сайта. Дополнительные пакеты доступны через CDN. SQL-задачи выполняются на отдельной учебной SQLite. Задания с потоками, процессами, FastAPI, SQLAlchemy и gRPC выполняются в локальном CPython: DevPath формирует Python-файл с проверками и импортирует JSON-отчёт после запуска. Для Backend интерфейс выдаёт закреплённые файлы Poetry.
+Прогресс сохраняется в localStorage текущего браузера. Для подробных уроков учитываются прочитанные разделы, для справочника — явно отмеченные изученные карточки. Раздел «Мой прогресс» поддерживает экспорт/импорт JSON, включая сохранения первой версии. Python запускается в Web Worker через закреплённый Pyodide 314.0.8. Ядро, NumPy, pandas, SciPy, statsmodels, Polars, PyArrow, scikit-learn и их зависимости автоматически подготавливаются перед локальным запуском и сборкой сайта. Дополнительные пакеты доступны через CDN. SQL-задачи выполняются на отдельной учебной SQLite. Задания с потоками, процессами, FastAPI, SQLAlchemy и gRPC выполняются в локальном CPython: DevPath формирует Python-файл с проверками и импортирует JSON-отчёт после запуска. Для Backend интерфейс выдаёт закреплённые файлы Poetry.
 
 ## GitHub Pages
 
@@ -41,6 +41,9 @@ Workflow `.github/workflows/pages.yml` проверяет тесты, собир
 - `src/content/backend/` — учебные материалы, интеграционные задания и лабораторные, индекс и карточки API Backend.
 - `src/content/sql/` — учебные материалы SQL, реляционные наборы данных, задания, лабораторные и справочник команд.
 - `src/content/math/` — математический фундамент для ML и аналитики, формулы, расчётные упражнения, Python и лабораторные работы.
+- `src/content/stats/` — статистика, проверка гипотез и A/B-тестирование.
+- `src/content/data/` — аналитика, обработка таблиц и построение признаков.
+- `src/content/ml/` — классическое ML, проверка моделей, ранжирование, лабораторные работы и справочник scikit-learn.
 - `src/math-answer.ts` — обработка математических ответов с дробями, степенями, векторами и матрицами.
 - `public/sql-runner.py` — общий исполнитель SQLite для браузера и автоматических проверок CPython.
 - `labs/backend/` — воспроизводимая локальная среда Poetry для Backend.

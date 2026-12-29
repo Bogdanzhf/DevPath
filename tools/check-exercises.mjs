@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const python = process.env.DEVPATH_TEST_PYTHON || 'python';
 const backendEnv = join('labs','backend','.venv',...(process.platform==='win32'?['Scripts','python.exe']:['bin','python']));
 const backendPython = process.env.DEVPATH_BACKEND_PYTHON || (existsSync(backendEnv)?join(process.cwd(),backendEnv):python);
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
+const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
 const directory = mkdtempSync(join(tmpdir(), 'devpath-native-'));
 const asyncRunner = `import ast, asyncio, sys
 ns = {'__name__': '__main__'}
@@ -18,6 +18,23 @@ for source in sys.argv[1:]:
 
 try {
   const { exercises } = await server.ssrLoadModule('/src/tasks.ts');
+  const { mlDetails } = await server.ssrLoadModule('/src/content/ml/index.ts');
+  const { mlReference } = await server.ssrLoadModule('/src/content/ml/reference.ts');
+  const examples = mlReference.map(card => [card.name, card.example]);
+  for (const [id, lesson] of Object.entries(mlDetails)) {
+    for (const section of lesson.sections) {
+      for (const match of section.markdown.matchAll(/^~~~python\r?\n([\s\S]*?)^~~~\s*$/gm)) {
+        examples.push([id + '/' + section.title, match[1]]);
+      }
+    }
+  }
+  // Share the library imports, but give each example its own namespace.
+  const runExamples = spawnSync(python, ['-X', 'utf8', '-c', `import json, sys
+for name, code in json.load(sys.stdin):
+    exec(compile(code, name, 'exec'), {'__name__': '__main__'})`],
+    { input: JSON.stringify(examples), encoding: 'utf8', timeout: 90000 });
+  if (runExamples.status !== 0) throw Error(runExamples.stderr || runExamples.error?.message);
+  console.log(`Примеры в уроках и справочнике ML: ${examples.length}`);
   const { sqlDatasetSchema, sqlDatasetVariants } = await server.ssrLoadModule('/src/content/sql/datasets.ts');
   const { createLocalTaskScript, validateLocalTaskReport } = await server.ssrLoadModule('/src/local-execution.ts');
   function runSql(task, code, options={encoding:'utf8',timeout:45000}) {
