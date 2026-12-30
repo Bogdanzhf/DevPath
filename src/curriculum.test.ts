@@ -20,6 +20,10 @@ import { dataDetails } from './content/data';
 import { dataLabGuides } from './content/data/exercises';
 import dataReference from './content/data/reference.json';
 import { mlDetails } from './content/ml';
+import { dlDetails } from './content/dl';
+import { dlExercises, dlLabGuides } from './content/dl/exercises';
+import { dlReference } from './content/dl/reference';
+import { reference } from './reference';
 import { mlLabGuides, mlExercises } from './content/ml/exercises';
 import { mlReference } from './content/ml/reference';
 import { lessonDetails, loadLessonSections } from './content/lesson-details';
@@ -29,8 +33,8 @@ import { mathAnswerMatches } from './math-answer';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
-  it('первые девять глав содержат читаемые уроки и практику для каждой темы', async () => {
-    const covered = ['python','advanced','algorithms','backend','sql','math','stats','data','ml'];
+  it('первые десять глав содержат читаемые уроки и практику для каждой темы', async () => {
+    const covered = ['python','advanced','algorithms','backend','sql','math','stats','data','ml','dl'];
     for (const {id} of topics.filter(topic => covered.includes(topic.area))) {
       const sections = await loadLessonSections(id);
       expect(sections.length, id).toBeGreaterThanOrEqual(5);
@@ -40,6 +44,37 @@ describe('учебная карта', () => {
       const prompts = lessons.find(lesson => lesson.id === id)!.questions.map(q => q.prompt);
       expect(prompts.length, id).toBeGreaterThanOrEqual(3);
       expect(new Set(prompts).size, id).toBe(prompts.length);
+    }
+  });
+  it('для каждой темы нейросетей доступны практика в браузере, расчёты и примеры API', () => {
+    const route = bootcampStages.flatMap(stage => stage.ids);
+    const chapter = topics.filter(t => t.area === 'dl');
+    expect(Object.keys(dlDetails).sort()).toEqual(chapter.map(t => t.id).sort());
+    for (const {id,priority} of chapter) {
+      const {sections,sources,questions} = dlDetails[id];
+      expect(sources.length,id).toBeGreaterThanOrEqual(2);
+      expect(sections.some(s=>/^~~~python\r?$/m.test(s.markdown)),id).toBe(true);
+      expect(questions.filter(q=>q.math).length,id).toBeGreaterThanOrEqual(2);
+      expect(dlExercises.filter(t=>t.topic===id&&!t.environment).length,id).toBeGreaterThanOrEqual(2);
+      expect(dlReference.some(c=>c.topic===id),id).toBe(true);
+      if (priority) expect(route,id).toContain(id);
+    }
+    for (const card of dlReference) {
+      expect(reference.filter(c=>c.name===card.name),card.name).toHaveLength(1);
+      expect(card.description).toMatch(/[А-Яа-яЁё]/);
+      expect(card.native).toBe(['PyTorch','Keras','Hugging Face Tokenizers'].includes(card.library));
+    }
+    for (const task of dlExercises) {
+      expect(dlDetails[task.topic],task.id).toBeDefined();
+      expect(task.tests).toContain('assert ');
+      if (task.kind==='Лабораторная') {
+        expect(dlLabGuides[task.id].stages.length).toBeGreaterThanOrEqual(3);
+        expect(dlLabGuides[task.id].acceptance.length).toBeGreaterThanOrEqual(3);
+      }
+      if (task.environment==='native') {
+        expect(task.profile).toBe('dl');
+        expect(createLocalTaskScript(task,task.starter)).toContain('poetry run python '+task.id+'.py');
+      }
     }
   });
   it('связывает модели с расчётами, проверяемыми примерами и маршрутом', () => {

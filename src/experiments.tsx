@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { AttentionDemo, SamplingDemo } from './content/dl/experiments';
 
 export function LearningExperiment({ topic }: { topic: string }) {
+  if (topic === 'attention') return <AttentionDemo/>;
+  if (topic === 'generation') return <SamplingDemo/>;
   if (topic === 'metrics' || topic === 'calibration') return <ThresholdExperiment/>;
   if (topic === 'broadcast') return <BroadcastExperiment/>;
   if (topic === 'feature-store') return <HistoryExperiment/>;

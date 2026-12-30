@@ -1,0 +1,594 @@
+{
+  "neural": {
+    "objectives": [
+      "Проверять оси входа и число весов",
+      "Выводить производные и находить разрывы графа"
+    ],
+    "sources": [
+      {
+        "label": "Автодифференцирование",
+        "href": "https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html"
+      },
+      {
+        "label": "Цикл обучения",
+        "href": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько параметров у Linear(4, 6) со смещением?",
+        "math": true,
+        "answer": "30",
+        "tolerance": 0.00001,
+        "explanation": "Четыре веса и одно смещение на каждый из шести выходов."
+      },
+      {
+        "prompt": "L = (wx − y)²/2. Чему равна производная по w при w=2, x=3, y=4?",
+        "math": true,
+        "answer": "6",
+        "tolerance": 0.00001,
+        "explanation": "(2 × 3 − 4) × 3."
+      },
+      {
+        "prompt": "Какой вызов отделяет тензор от графа?",
+        "options": [
+          "eval()",
+          "detach()",
+          "train()"
+        ],
+        "answer": "detach()",
+        "explanation": "detach возвращает тензор без пути назад в прежний граф."
+      }
+    ]
+  },
+  "training": {
+    "objectives": [
+      "Реализовать шаг обучения и честную валидацию",
+      "Сравнивать потери пакетов разной длины"
+    ],
+    "sources": [
+      {
+        "label": "Кросс-энтропия",
+        "href": "https://docs.pytorch.org/docs/2.10/generated/torch.nn.CrossEntropyLoss.html"
+      },
+      {
+        "label": "Сохранение модели",
+        "href": "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "В пакетах 8 и 2 объекта. Средние потери 1 и 6. Найди общую среднюю.",
+        "math": true,
+        "answer": "2",
+        "tolerance": 0.00001,
+        "explanation": "(8 × 1 + 2 × 6) / 10."
+      },
+      {
+        "prompt": "Потеря одного объекта для двух одинаковых логитов? Введи через натуральный логарифм.",
+        "math": true,
+        "answer": "ln(2)",
+        "tolerance": 0.00001,
+        "explanation": "Вероятность истинного класса равна 1/2."
+      },
+      {
+        "prompt": "Как валидировать модель с Dropout без записи графа?",
+        "options": [
+          "Только train()",
+          "Только eval()",
+          "eval() вместе с inference_mode()"
+        ],
+        "answer": "eval() вместе с inference_mode()",
+        "explanation": "Режим модуля и запись операций управляются отдельно."
+      }
+    ]
+  },
+  "keras": {
+    "objectives": [
+      "Строить модель из нескольких входов",
+      "Согласовать форму цели, выход и функцию потерь"
+    ],
+    "sources": [
+      {
+        "label": "Вычислительные платформы Keras",
+        "href": "https://keras.io/getting_started/"
+      },
+      {
+        "label": "Цикл обучения в TensorFlow",
+        "href": "https://www.tensorflow.org/guide/keras/writing_a_training_loop_from_scratch"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Две ветви ширины 4 и 7 объединяют по признакам. Какова итоговая ширина?",
+        "math": true,
+        "answer": "11",
+        "tolerance": 0.00001,
+        "explanation": "Конкатенация складывает ширины."
+      },
+      {
+        "prompt": "Сколько параметров у Dense(3) со смещением для входа ширины 5?",
+        "math": true,
+        "answer": "18",
+        "tolerance": 0.00001,
+        "explanation": "5 × 3 + 3."
+      },
+      {
+        "prompt": "Как задать потерю для целых классов и линейного выхода?",
+        "options": [
+          "SparseCategoricalCrossentropy(from_logits=True)",
+          "Только MSE",
+          "CategoricalCrossentropy для индексов"
+        ],
+        "answer": "SparseCategoricalCrossentropy(from_logits=True)",
+        "explanation": "Целые индексы и логиты согласованы с этим вариантом."
+      }
+    ]
+  },
+  "nlp": {
+    "objectives": [
+      "Сохранять важные детали русских запросов",
+      "Строить и оценивать разреженный поиск"
+    ],
+    "sources": [
+      {
+        "label": "Текстовые признаки",
+        "href": "https://scikit-learn.org/1.8/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html"
+      },
+      {
+        "label": "Правила токенизации spaCy",
+        "href": "https://spacy.io/usage/linguistic-features"
+      },
+      {
+        "label": "Токенизация NLTK",
+        "href": "https://www.nltk.org/api/nltk.tokenize.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько соседних пар в строке из 6 токенов?",
+        "math": true,
+        "answer": "5",
+        "tolerance": 0.00001,
+        "explanation": "Последняя позиция не начинает пару."
+      },
+      {
+        "prompt": "Чему равен сглаженный IDF термина во всех документах по формуле sklearn?",
+        "math": true,
+        "answer": "1",
+        "tolerance": 0.00001,
+        "explanation": "ln(1) + 1."
+      },
+      {
+        "prompt": "Когда обучать словарь для проверки переноса?",
+        "options": [
+          "На всей базе",
+          "Внутри train каждого блока",
+          "Только на test"
+        ],
+        "answer": "Внутри train каждого блока",
+        "explanation": "Валидация не должна задавать словарь и частоты."
+      }
+    ]
+  },
+  "tokenization": {
+    "objectives": [
+      "Провести слияние BPE и восстановить границы токенов",
+      "Учесть дополнение, обрезку и служебные символы"
+    ],
+    "sources": [
+      {
+        "label": "Подсловные единицы",
+        "href": "https://huggingface.co/docs/transformers/tokenizer_summary"
+      },
+      {
+        "label": "Обучение токенизатора",
+        "href": "https://huggingface.co/docs/tokenizers/api/trainers"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько позиций дополнения в пакете длин 2, 5, 6 до общего максимума?",
+        "math": true,
+        "answer": "5",
+        "tolerance": 0.00001,
+        "explanation": "4 + 1 + 0."
+      },
+      {
+        "prompt": "Сколько неперекрывающихся замен пары аа возможно за проход в строке ааааа?",
+        "math": true,
+        "answer": "2",
+        "tolerance": 0.00001,
+        "explanation": "Использованы первые четыре символа."
+      },
+      {
+        "prompt": "Что нужно сохранить вместе с весами модели?",
+        "options": [
+          "Только число слов",
+          "Только среднюю длину",
+          "Точный словарь и правила токенизации"
+        ],
+        "answer": "Точный словарь и правила токенизации",
+        "explanation": "Перенумерация изменит соответствие строк эмбеддингов."
+      }
+    ]
+  },
+  "embeddings": {
+    "objectives": [
+      "Объединять векторы с учётом маски",
+      "Сопоставлять поиск по длине и направлению"
+    ],
+    "sources": [
+      {
+        "label": "Слой Embedding",
+        "href": "https://docs.pytorch.org/docs/2.10/generated/torch.nn.Embedding.html"
+      },
+      {
+        "label": "Смысловой поиск",
+        "href": "https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько чисел в таблице Embedding(2000, 16)?",
+        "math": true,
+        "answer": "32000",
+        "tolerance": 0.00001,
+        "explanation": "Каждый индекс адресует 16 чисел."
+      },
+      {
+        "prompt": "Косинус между (3, 4) и (1, 0)?",
+        "math": true,
+        "answer": "0.6",
+        "tolerance": 0.00001,
+        "explanation": "3 / (5 × 1)."
+      },
+      {
+        "prompt": "Какой знаменатель нужен при усреднении без PAD?",
+        "options": [
+          "Число действительных позиций",
+          "Ширина словаря",
+          "Размер всего пакета"
+        ],
+        "answer": "Число действительных позиций",
+        "explanation": "Дополнения не должны менять масштаб представления."
+      }
+    ]
+  },
+  "sequences": {
+    "objectives": [
+      "Провести обновление ячейки памяти",
+      "Работать с разными длинами и скрытым состоянием"
+    ],
+    "sources": [
+      {
+        "label": "Устройство LSTM",
+        "href": "https://docs.pytorch.org/docs/2.10/generated/torch.nn.LSTM.html"
+      },
+      {
+        "label": "Упаковка последовательностей",
+        "href": "https://docs.pytorch.org/docs/2.10/generated/torch.nn.utils.rnn.pack_padded_sequence.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "В LSTM c = 2, f = 0,5, i = 0,2 и g = −0,5. Найди новое c.",
+        "math": true,
+        "answer": "0.9",
+        "tolerance": 0.00001,
+        "explanation": "2 × 0,5 − 0,1."
+      },
+      {
+        "prompt": "Чему равно произведение трёх производных по 0,5?",
+        "math": true,
+        "answer": "0.125",
+        "tolerance": 0.00001,
+        "explanation": "0,5 в третьей степени."
+      },
+      {
+        "prompt": "Что делать с состоянием при смене независимого пользователя?",
+        "options": [
+          "Сохранить последнее чужое",
+          "Инициализировать его собственное",
+          "Прибавить номер пользователя"
+        ],
+        "answer": "Инициализировать его собственное",
+        "explanation": "Истории независимых людей нельзя смешивать."
+      }
+    ]
+  },
+  "attention": {
+    "objectives": [
+      "Вычислять веса и результат внимания",
+      "Проверять маски и исключать доступ к будущему"
+    ],
+    "sources": [
+      {
+        "label": "Маски внимания",
+        "href": "https://docs.pytorch.org/docs/2.10/generated/torch.nn.functional.scaled_dot_product_attention.html"
+      },
+      {
+        "label": "Многоголовое внимание",
+        "href": "https://docs.pytorch.org/docs/2.10/generated/torch.nn.MultiheadAttention.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "На какой делитель масштабируются баллы для ширины ключа 64?",
+        "math": true,
+        "answer": "8",
+        "tolerance": 0.00001,
+        "explanation": "Корень из 64."
+      },
+      {
+        "prompt": "Два разрешённых ключа с равными баллами имеют значения 2 и 10. Чему равен результат?",
+        "math": true,
+        "answer": "6",
+        "tolerance": 0.00001,
+        "explanation": "Среднее двух значений."
+      },
+      {
+        "prompt": "Какой тест проверяет причинность?",
+        "options": [
+          "Увеличение пакета",
+          "Смена всех весов",
+          "Изменение будущего при фиксированном префиксе"
+        ],
+        "answer": "Изменение будущего при фиксированном префиксе",
+        "explanation": "Выходы предыдущих позиций должны остаться прежними."
+      }
+    ]
+  },
+  "transformers": {
+    "objectives": [
+      "Проследить путь данных через блок Transformer",
+      "Получить метки и корректно вычислить перплексию"
+    ],
+    "sources": [
+      {
+        "label": "Архитектура Transformer",
+        "href": "https://arxiv.org/abs/1706.03762"
+      },
+      {
+        "label": "Языковые модели",
+        "href": "https://huggingface.co/docs/transformers/tasks/language_modeling"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько целей при сдвиге последовательности длины 12 на один без дополнений?",
+        "math": true,
+        "answer": "11",
+        "tolerance": 0.00001,
+        "explanation": "Для последней позиции нет следующего токена внутри блока."
+      },
+      {
+        "prompt": "Истинный токен всегда получает вероятность 1/5. Какова перплексия?",
+        "math": true,
+        "answer": "5",
+        "tolerance": 0.00001,
+        "explanation": "exp(−ln(1/5)) = 5."
+      },
+      {
+        "prompt": "Что вычисляет позиционная FFN?",
+        "options": [
+          "Одно преобразование независимо на каждой позиции",
+          "Ранжирование документов",
+          "Отбор служебных символов"
+        ],
+        "answer": "Одно преобразование независимо на каждой позиции",
+        "explanation": "Межпозиционные связи внутри блока обеспечивает внимание."
+      }
+    ]
+  },
+  "generation": {
+    "objectives": [
+      "Применять температуру и отбор по массе",
+      "Рассчитать кэш и время генерации"
+    ],
+    "sources": [
+      {
+        "label": "Стратегии декодирования",
+        "href": "https://huggingface.co/docs/transformers/generation_strategies"
+      },
+      {
+        "label": "Кэш ключей и значений",
+        "href": "https://huggingface.co/docs/transformers/cache_explanation"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько токенов останется при top-p = 0,8 для вероятностей 0,5, 0,2, 0,2, 0,1?",
+        "math": true,
+        "answer": "3",
+        "tolerance": 0.00001,
+        "explanation": "После второго набрано только 0,7."
+      },
+      {
+        "prompt": "Выводим 6 токенов, первый приходит через 200 мс и затем по одному каждые 20 мс. Время последнего в мс?",
+        "math": true,
+        "answer": "300",
+        "tolerance": 0.00001,
+        "explanation": "200 + 5 × 20."
+      },
+      {
+        "prompt": "Что кэшируют между шагами декодирования?",
+        "options": [
+          "Только последний ответ",
+          "Ключи и значения прежних позиций",
+          "Все возможные продолжения"
+        ],
+        "answer": "Ключи и значения прежних позиций",
+        "explanation": "Прошлые ключи и значения можно повторно использовать."
+      }
+    ]
+  },
+  "adaptation": {
+    "objectives": [
+      "Сформировать цели только для ответа",
+      "Оценить затраты LoRA и проверить изменение качества"
+    ],
+    "sources": [
+      {
+        "label": "Низкоранговая адаптация",
+        "href": "https://arxiv.org/abs/2106.09685"
+      },
+      {
+        "label": "Обучение на инструкциях",
+        "href": "https://huggingface.co/docs/trl/sft_trainer"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Сколько параметров в двух матрицах LoRA для входа 100, выхода 50 и ранга 4?",
+        "math": true,
+        "answer": "600",
+        "tolerance": 0.00001,
+        "explanation": "4 × (100 + 50)."
+      },
+      {
+        "prompt": "Из 40 сравнений 20 побед и 8 ничьих. Какова доля очков при половине балла за ничью?",
+        "math": true,
+        "answer": "0.6",
+        "tolerance": 0.00001,
+        "explanation": "(20 + 4) / 40."
+      },
+      {
+        "prompt": "Как сохранить исходную функцию слоя в начале обучения LoRA?",
+        "options": [
+          "Установить обе матрицы в единицы",
+          "Заменить базовые веса",
+          "Обнулить B при случайной A"
+        ],
+        "answer": "Обнулить B при случайной A",
+        "explanation": "Начальная добавка нулевая, но у B возможен ненулевой градиент."
+      }
+    ]
+  },
+  "rag": {
+    "objectives": [
+      "Разделить сбои извлечения, отбора и ответа",
+      "Собрать проверяемый контекст с учётом прав и версии"
+    ],
+    "sources": [
+      {
+        "label": "Поиск перед генерацией",
+        "href": "https://arxiv.org/abs/2005.11401"
+      },
+      {
+        "label": "Оценка RAG",
+        "href": "https://arxiv.org/abs/2309.15217"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Нужно 4 фрагмента, найдено 3. Найди Recall@K.",
+        "math": true,
+        "answer": "0.75",
+        "tolerance": 0.00001,
+        "explanation": "3 / 4."
+      },
+      {
+        "prompt": "Окно 2048, вопрос и инструкция 500, разметка 48, резерв ответа 600. Сколько остаётся?",
+        "math": true,
+        "answer": "900",
+        "tolerance": 0.00001,
+        "explanation": "2048 − 500 − 48 − 600."
+      },
+      {
+        "prompt": "Как проверить влияние поиска на качество?",
+        "options": [
+          "Подставить эталонный контекст",
+          "Увеличить температуру",
+          "Скрыть ссылки"
+        ],
+        "answer": "Подставить эталонный контекст",
+        "explanation": "Зафиксируй генератор и замени только контекст."
+      }
+    ]
+  },
+  "recsys": {
+    "objectives": [
+      "Отобрать доступных кандидатов",
+      "Сравнивать качество ранжирования и покрытия"
+    ],
+    "sources": [
+      {
+        "label": "Двухбашенный поиск",
+        "href": "https://www.tensorflow.org/recommenders/examples/basic_retrieval"
+      },
+      {
+        "label": "Ранжирование",
+        "href": "https://www.tensorflow.org/recommenders/examples/basic_ranking"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Каталог содержит 40 доступных товаров. Показаны 10 уникальных. Какова доля покрытия?",
+        "math": true,
+        "answer": "0.25",
+        "tolerance": 0.00001,
+        "explanation": "10 / 40."
+      },
+      {
+        "prompt": "Пользователь (1, 2), товар (3, 4). Найди скалярное произведение.",
+        "math": true,
+        "answer": "11",
+        "tolerance": 0.00001,
+        "explanation": "1 × 3 + 2 × 4."
+      },
+      {
+        "prompt": "Что делать с непоказанным товаром без отклика?",
+        "options": [
+          "Считать подтверждённым отказом",
+          "Считать отклик неизвестным",
+          "Считать покупкой"
+        ],
+        "answer": "Считать отклик неизвестным",
+        "explanation": "Без показа интерес к этому товару не наблюдался."
+      }
+    ]
+  },
+  "cv": {
+    "objectives": [
+      "Рассчитать размер карты признаков",
+      "Проверять геометрию разметки и качество локализации"
+    ],
+    "sources": [
+      {
+        "label": "Двумерная свёртка",
+        "href": "https://docs.pytorch.org/docs/2.10/generated/torch.nn.Conv2d.html"
+      },
+      {
+        "label": "Перенос обучения",
+        "href": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Размер входа 10, ядро 3, шаг 2, без дополнения и с dilation=1. Размер выхода?",
+        "math": true,
+        "answer": "4",
+        "tolerance": 0.00001,
+        "explanation": "floor((10−3)/2)+1."
+      },
+      {
+        "prompt": "Площади 6 и 8, пересечение 4. Найди IoU.",
+        "math": true,
+        "answer": "0.4",
+        "tolerance": 0.00001,
+        "explanation": "4 / (6 + 8 − 4)."
+      },
+      {
+        "prompt": "Как аугментировать обучающие данные с рамками?",
+        "options": [
+          "Менять только изображение",
+          "Добавить копии в тест",
+          "Преобразовать изображение и рамки согласованно"
+        ],
+        "answer": "Преобразовать изображение и рамки согласованно",
+        "explanation": "Координаты должны описывать объект после преобразования."
+      }
+    ]
+  }
+}

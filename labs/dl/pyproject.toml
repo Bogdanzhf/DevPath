@@ -1,0 +1,14 @@
+[project]
+name = "devpath-dl-labs"
+version = "0.1.0"
+description = "Практикум DevPath по нейросетям и обработке текста"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "torch==2.10.0",
+    "keras>=3.13,<4",
+    "tokenizers>=0.22,<0.24",
+    "numpy>=2.3,<3",
+]
+
+[tool.poetry]
+package-mode = false

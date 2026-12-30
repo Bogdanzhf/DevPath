@@ -26,3 +26,12 @@
 .queue-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:5px;margin:16px 0}
 .queue-chart>div{display:grid;text-align:center;border:2px solid transparent;border-radius:10px;padding:8px 0;font-size:13px}
 .queue-chart .queued{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+.attention-matrix{overflow-x:auto;margin:16px 0}
+.attention-matrix table{border-spacing:4px;width:100%;text-align:center;font-size:.88rem}
+.attention-matrix td,.attention-matrix th{padding:8px 4px;border-radius:8px;font-variant-numeric:tabular-nums}
+.attention-matrix button{color:inherit;background:transparent;border:2px solid transparent;border-radius:9px;padding:7px;cursor:pointer}
+.attention-matrix button[aria-pressed=true]{border-color:var(--accent);font-weight:700}
+.token-bars>div{display:grid;grid-template-columns:5em 1fr 10.5em;gap:12px;align-items:center;font-size:.9rem;margin:10px 0;font-variant-numeric:tabular-nums}
+.token-bars meter{width:100%;height:22px;accent-color:var(--accent)}
+@media(max-width:620px){.token-bars>div{grid-template-columns:1fr 2fr}.token-bars meter{grid-column:1/-1;grid-row:2}}

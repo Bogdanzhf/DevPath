@@ -31,4 +31,6 @@ Workflow запускает автоматические тесты и пров�
 
 Ядро Python и учебные пакеты NumPy, pandas, SciPy, statsmodels, Polars, PyArrow и scikit-learn обслуживаются с того же адреса, что и приложение. Внешний CDN используется для дополнительных пакетов, выходящих за этот набор. Интерфейс показывает этап загрузки и позволяет остановить его. После загрузки для выполнения пользовательского кода действует отдельный лимит времени. Практика, зависящая от потоков, процессов и серверной среды, использует локальный Python и импорт JSON-отчётов.
 
+В главе Deep Learning упражнения с NumPy и scikit-learn работают на странице. Лабораторные на PyTorch и Keras используют отдельный проект Poetry. Скачай предложенные в задании `pyproject.toml`, `poetry.lock` и файл решения с тестами в одну папку. Выполни команды из инструкции, затем импортируй JSON-отчёт. Учебные модели запускаются на CPU. Примеры не обращаются к внешним LLM.
+
 Документация GitHub — [источник публикации](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) и [пользовательские workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).

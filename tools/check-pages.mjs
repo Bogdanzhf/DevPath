@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -63,6 +63,12 @@ async function checkPages() {
         }
       }else await response.arrayBuffer();
     }
+    const assets=await readdir(resolve(root,'assets'));
+    const dlLock=assets.find(name=>/^poetry-[\w-]+\.lock$/.test(name));
+    if(!dlLock)throw Error('Missing DL Poetry lockfile');
+    const lockResponse=await get('assets/'+dlLock);
+    const original=await readFile(resolve(root,'../labs/dl/poetry.lock'));
+    if(!original.equals(Buffer.from(await lockResponse.arrayBuffer())))throw Error('DL Poetry lockfile mismatch');
     const worker=await (await get('python-worker.mjs')).text();
     if(!worker.includes('sql-runner.py'))throw Error('SQL worker resource reference missing');
     for (const name of ['pyodide.mjs','pyodide.asm.mjs','pyodide.asm.wasm','python_stdlib.zip']) {

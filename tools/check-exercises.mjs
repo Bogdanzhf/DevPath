@@ -7,6 +7,8 @@ import { join } from 'node:path';
 const python = process.env.DEVPATH_TEST_PYTHON || 'python';
 const backendEnv = join('labs','backend','.venv',...(process.platform==='win32'?['Scripts','python.exe']:['bin','python']));
 const backendPython = process.env.DEVPATH_BACKEND_PYTHON || (existsSync(backendEnv)?join(process.cwd(),backendEnv):python);
+const dlEnv = join('labs','dl','.venv',...(process.platform==='win32'?['Scripts','python.exe']:['bin','python']));
+const dlPython = process.env.DEVPATH_DL_PYTHON || (existsSync(dlEnv)?join(process.cwd(),dlEnv):python);
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
 const directory = mkdtempSync(join(tmpdir(), 'devpath-native-'));
 const asyncRunner = `import ast, asyncio, sys
@@ -20,21 +22,28 @@ try {
   const { exercises } = await server.ssrLoadModule('/src/tasks.ts');
   const { mlDetails } = await server.ssrLoadModule('/src/content/ml/index.ts');
   const { mlReference } = await server.ssrLoadModule('/src/content/ml/reference.ts');
-  const examples = mlReference.map(card => [card.name, card.example]);
-  for (const [id, lesson] of Object.entries(mlDetails)) {
+  const { dlDetails } = await server.ssrLoadModule('/src/content/dl/index.ts');
+  const { dlReference } = await server.ssrLoadModule('/src/content/dl/reference.ts');
+  const examples = [], nativeExamples = [];
+  for (const card of [...mlReference,...dlReference]) {
+    (card.native ? nativeExamples : examples).push([card.name,card.example]);
+  }
+  for (const [id, lesson] of Object.entries({...mlDetails,...dlDetails})) {
     for (const section of lesson.sections) {
-      for (const match of section.markdown.matchAll(/^~~~python\r?\n([\s\S]*?)^~~~\s*$/gm)) {
-        examples.push([id + '/' + section.title, match[1]]);
+      for (const match of section.markdown.matchAll(/^~~~python(-dl)?\r?\n([\s\S]*?)^~~~\s*$/gm)) {
+        (match[1] ? nativeExamples : examples).push([id + '/' + section.title, match[2]]);
       }
     }
   }
   // Share the library imports, but give each example its own namespace.
-  const runExamples = spawnSync(python, ['-X', 'utf8', '-c', `import json, sys
+  for (const [interpreter, samples] of [[python,examples],[dlPython,nativeExamples]]) {
+    const result = spawnSync(interpreter, ['-X', 'utf8', '-c', `import json, sys
 for name, code in json.load(sys.stdin):
     exec(compile(code, name, 'exec'), {'__name__': '__main__'})`],
-    { input: JSON.stringify(examples), encoding: 'utf8', timeout: 90000 });
-  if (runExamples.status !== 0) throw Error(runExamples.stderr || runExamples.error?.message);
-  console.log(`Примеры в уроках и справочнике ML: ${examples.length}`);
+      { input: JSON.stringify(samples), encoding: 'utf8', timeout: 150000, env:{...process.env,KERAS_HOME:directory} });
+    if (result.status !== 0) throw Error(result.stderr || result.error?.message);
+  }
+  console.log(`Примеры ML и DL: ${examples.length} общих, ${nativeExamples.length} для среды DL`);
   const { sqlDatasetSchema, sqlDatasetVariants } = await server.ssrLoadModule('/src/content/sql/datasets.ts');
   const { createLocalTaskScript, validateLocalTaskReport } = await server.ssrLoadModule('/src/local-execution.ts');
   function runSql(task, code, options={encoding:'utf8',timeout:45000}) {
@@ -48,7 +57,9 @@ for name, code in json.load(sys.stdin):
     if (task.environment === 'native') {
       const file = join(directory, `${task.id}.py`);
       writeFileSync(file, createLocalTaskScript(task, task.solution));
-      result = spawnSync(task.profile==='backend'?backendPython:python, [file], options);
+      const interpreter = task.profile==='backend' ? backendPython : task.profile==='dl' ? dlPython : python;
+      result = spawnSync(interpreter, [file], task.profile==='dl'
+        ? {...options,timeout:120000,env:{...process.env,KERAS_HOME:directory}} : options);
       if (result.status === 0) {
         const report = JSON.parse(readFileSync(join(directory, `${task.id}-result.json`), 'utf8'));
         if (!validateLocalTaskReport(report, task, task.solution)) throw Error(`Invalid report: ${task.id}`);
