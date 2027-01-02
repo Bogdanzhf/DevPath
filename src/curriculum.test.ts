@@ -20,6 +20,8 @@ import { dataDetails } from './content/data';
 import { dataLabGuides } from './content/data/exercises';
 import dataReference from './content/data/reference.json';
 import { mlDetails } from './content/ml';
+import { finalDetails, finalReference } from './content/practice';
+import { finalExercises, finalLabGuides } from './content/practice/exercises';
 import { dlDetails } from './content/dl';
 import { dlExercises, dlLabGuides } from './content/dl/exercises';
 import { dlReference } from './content/dl/reference';
@@ -33,9 +35,9 @@ import { mathAnswerMatches } from './math-answer';
 import { createLocalTaskScript, taskFingerprint, validateLocalTaskReport } from './local-execution';
 
 describe('учебная карта', () => {
-  it('первые десять глав содержат читаемые уроки и практику для каждой темы', async () => {
-    const covered = ['python','advanced','algorithms','backend','sql','math','stats','data','ml','dl'];
-    for (const {id} of topics.filter(topic => covered.includes(topic.area))) {
+  it('все двенадцать глав содержат читаемые уроки и практику для каждой темы', async () => {
+    expect(Object.keys(lessonDetails).sort()).toEqual(topics.map(t=>t.id).sort());
+    for (const {id} of topics) {
       const sections = await loadLessonSections(id);
       expect(sections.length, id).toBeGreaterThanOrEqual(5);
       expect(sections.every(section => section.title.trim() && section.markdown.trim()), id).toBe(true);
@@ -44,6 +46,24 @@ describe('учебная карта', () => {
       const prompts = lessons.find(lesson => lesson.id === id)!.questions.map(q => q.prompt);
       expect(prompts.length, id).toBeGreaterThanOrEqual(3);
       expect(new Set(prompts).size, id).toBe(prompts.length);
+    }
+  });
+  it('проверяет обе заключительные главы и режим запуска карточек', () => {
+    const ids=topics.filter(t=>['visual','tools'].includes(t.area)).map(t=>t.id);
+    expect(Object.keys(finalDetails).sort()).toEqual(ids.sort());
+    for (const id of ids) {
+      expect(finalDetails[id].sources.length).toBeGreaterThanOrEqual(2);
+      expect(finalReference.some(card=>card.topic===id),id).toBe(true);
+      expect(finalExercises.filter(t=>t.topic===id).length,id).toBeGreaterThanOrEqual(2);
+    }
+    for (const card of finalReference) {
+      expect(reference.filter(c=>c.name===card.name),card.name).toHaveLength(1);
+      expect(card.description).toMatch(/[А-Яа-яЁё]/);
+      expect('displayOnly' in card).toBe(card.library!=='Matplotlib');
+    }
+    for(const task of finalExercises.filter(t=>t.kind==='Лабораторная')) {
+      expect(finalLabGuides[task.id].stages).toHaveLength(3);
+      expect(finalLabGuides[task.id].acceptance).toHaveLength(3);
     }
   });
   it('для каждой темы нейросетей доступны практика в браузере, расчёты и примеры API', () => {

@@ -1,0 +1,636 @@
+{
+  "plots": {
+    "objectives": [
+      "Сравнение, состав, связь, шкалы, цвет и доступность.",
+      "Объяснить вывод по данным и проверить его на примере"
+    ],
+    "sources": [
+      {
+        "label": "matplotlib.org · index",
+        "href": "https://matplotlib.org/stable/plot_types/index.html"
+      },
+      {
+        "label": "matplotlib.org · colormaps",
+        "href": "https://matplotlib.org/stable/users/explain/colors/colormaps.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Какой канал лидирует по конверсии при A = 90/900 и B = 20/100?",
+        "answer": "B",
+        "options": [
+          "A",
+          "B"
+        ],
+        "explanation": "У B конверсия 20%, у A 10%."
+      },
+      {
+        "prompt": "Сколько процентов составляет общая конверсия?",
+        "answer": "11",
+        "math": true,
+        "explanation": "110 из 1000."
+      },
+      {
+        "prompt": "Что лучше показывает динамику по дням?",
+        "answer": "Линия",
+        "options": [
+          "Линия",
+          "Круг"
+        ],
+        "explanation": "Временной порядок имеет смысл."
+      }
+    ]
+  },
+  "mpl": {
+    "objectives": [
+      "Figure, Axes, подписи, сетка, аннотации и экспорт PNG.",
+      "Объяснить вывод по данным и проверить его на примере"
+    ],
+    "sources": [
+      {
+        "label": "matplotlib.org · quick_start",
+        "href": "https://matplotlib.org/stable/users/explain/quick_start.html"
+      },
+      {
+        "label": "matplotlib.org · matplotlib.pyplot.subplots",
+        "href": "https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Что хранит рисунок целиком?",
+        "answer": "Figure",
+        "options": [
+          "Figure",
+          "Axis"
+        ],
+        "explanation": "Axes задаёт область внутри Figure."
+      },
+      {
+        "prompt": "Ширина в пикселях при 7 дюймах и 100 dpi до обрезки?",
+        "answer": "700",
+        "math": true,
+        "explanation": "7 × 100."
+      },
+      {
+        "prompt": "Где задают подпись вертикальной оси?",
+        "answer": "ax.set_ylabel",
+        "options": [
+          "ax.legend",
+          "ax.set_ylabel"
+        ],
+        "explanation": "Легенда связывает серии с названиями."
+      }
+    ]
+  },
+  "visual-distributions": {
+    "objectives": [
+      "Гистограммы, плотность, ECDF, квартили и хвосты.",
+      "Объяснить вывод по данным и проверить его на примере"
+    ],
+    "sources": [
+      {
+        "label": "numpy.org · numpy.histogram",
+        "href": "https://numpy.org/doc/stable/reference/generated/numpy.histogram.html"
+      },
+      {
+        "label": "seaborn.pydata.org · distributions",
+        "href": "https://seaborn.pydata.org/tutorial/distributions.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Куда попадает 10 при границах 0,10,20?",
+        "answer": "Во вторую корзину",
+        "options": [
+          "В первую",
+          "Во вторую корзину"
+        ],
+        "explanation": "Внутренняя граница относится к правой корзине."
+      },
+      {
+        "prompt": "Из 20 запросов 15 не дольше 100 мс. Чему равна ECDF в 100?",
+        "answer": "0.75",
+        "math": true,
+        "explanation": "15 / 20."
+      },
+      {
+        "prompt": "Что равно единице у нормированной гистограммы?",
+        "answer": "Площадь",
+        "options": [
+          "Площадь",
+          "Сумма высот при любых ширинах"
+        ],
+        "explanation": "Учитывается ширина столбцов."
+      }
+    ]
+  },
+  "series": {
+    "objectives": [
+      "Календарь, пропуски, скользящие окна и взвешенные метрики.",
+      "Объяснить вывод по данным и проверить его на примере"
+    ],
+    "sources": [
+      {
+        "label": "pandas.pydata.org · pandas.DataFrame.rolling",
+        "href": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.rolling.html"
+      },
+      {
+        "label": "matplotlib.org · masked_demo",
+        "href": "https://matplotlib.org/stable/gallery/lines_bars_and_markers/masked_demo.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Чем показать пропавшую выгрузку?",
+        "answer": "Пропуском",
+        "options": [
+          "Пропуском",
+          "Нулём"
+        ],
+        "explanation": "Ноль означает измеренное отсутствие событий."
+      },
+      {
+        "prompt": "Рост с 12% до 15% в процентных пунктах?",
+        "answer": "3",
+        "math": true,
+        "explanation": "15 − 12."
+      },
+      {
+        "prompt": "Какое окно задаёт три строки?",
+        "answer": "rolling(3)",
+        "options": [
+          "rolling(\"3D\")",
+          "rolling(3)"
+        ],
+        "explanation": "Длительность и количество наблюдений различаются."
+      }
+    ]
+  },
+  "seaborn": {
+    "objectives": [
+      "Группы, интервалы, оценивание, корреляция и смещения.",
+      "Объяснить вывод по данным и проверить его на примере"
+    ],
+    "sources": [
+      {
+        "label": "seaborn.pydata.org · error_bars",
+        "href": "https://seaborn.pydata.org/tutorial/error_bars.html"
+      },
+      {
+        "label": "seaborn.pydata.org · seaborn.lineplot",
+        "href": "https://seaborn.pydata.org/generated/seaborn.lineplot.html"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Как отключить оценивание среднего в lineplot?",
+        "answer": "estimator=None",
+        "options": [
+          "errorbar=None",
+          "estimator=None"
+        ],
+        "explanation": "Второй вариант только отключает интервал."
+      },
+      {
+        "prompt": "Сколько независимых продавцов в выборке из 40 событий двух продавцов?",
+        "answer": "2",
+        "math": true,
+        "explanation": "При группировке по продавцу есть две единицы."
+      },
+      {
+        "prompt": "Что показывает sd?",
+        "answer": "Разброс объектов",
+        "options": [
+          "Разброс объектов",
+          "Ошибку среднего"
+        ],
+        "explanation": "Для ошибки среднего используют se."
+      }
+    ]
+  },
+  "plotly": {
+    "objectives": [
+      "Таблицы, подсказки, фильтры, события и HTML.",
+      "Объяснить вывод по данным и проверить его на примере"
+    ],
+    "sources": [
+      {
+        "label": "plotly.com · plotly-express",
+        "href": "https://plotly.com/python/plotly-express/"
+      },
+      {
+        "label": "plotly.com · interactive-html-export",
+        "href": "https://plotly.com/python/interactive-html-export/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Чем связать точку с исходной строкой?",
+        "answer": "Стабильный ID",
+        "options": [
+          "Стабильный ID",
+          "Номер на экране"
+        ],
+        "explanation": "Порядок после фильтра меняется."
+      },
+      {
+        "prompt": "При 4 каналах и 7 днях сколько уникальных пар день–канал?",
+        "answer": "28",
+        "math": true,
+        "explanation": "4 × 7."
+      },
+      {
+        "prompt": "Как сохранить автономный HTML?",
+        "answer": "include_plotlyjs=True",
+        "options": [
+          "include_plotlyjs=\"cdn\"",
+          "include_plotlyjs=True"
+        ],
+        "explanation": "Первый вариант встраивает библиотеку."
+      }
+    ]
+  },
+  "dashboards": {
+    "objectives": [
+      "Воронка, KPI, фильтры, состояние, кеширование и контроль качества.",
+      "Объяснить вывод по данным и проверить его на примере"
+    ],
+    "sources": [
+      {
+        "label": "docs.streamlit.io · caching",
+        "href": "https://docs.streamlit.io/develop/concepts/architecture/caching"
+      },
+      {
+        "label": "docs.streamlit.io · st.metric",
+        "href": "https://docs.streamlit.io/develop/api-reference/data/st.metric"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Что делать при нулевом знаменателе?",
+        "answer": "Показать отсутствие базы",
+        "options": [
+          "Вывести 0%",
+          "Показать отсутствие базы"
+        ],
+        "explanation": "Доля не определена."
+      },
+      {
+        "prompt": "Контакты 12 и 4, просмотры 120 и 80. Итог в процентах?",
+        "answer": "8",
+        "math": true,
+        "explanation": "16 / 200 × 100."
+      },
+      {
+        "prompt": "Где держать персональный выбор в Streamlit?",
+        "answer": "st.session_state",
+        "options": [
+          "st.session_state",
+          "Общая глобальная переменная"
+        ],
+        "explanation": "Состояние относится к сессии пользователя."
+      }
+    ]
+  },
+  "git": {
+    "objectives": [
+      "Рабочая копия, индекс, HEAD, снимки и частичные коммиты.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "git-scm.com · git-add",
+        "href": "https://git-scm.com/docs/git-add"
+      },
+      {
+        "label": "git-scm.com · git-diff",
+        "href": "https://git-scm.com/docs/git-diff"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Что сравнивает git diff --cached?",
+        "answer": "Индекс и HEAD",
+        "options": [
+          "Индекс и HEAD",
+          "Диск и индекс"
+        ],
+        "explanation": "Показывает подготовленную разницу."
+      },
+      {
+        "prompt": "HEAD v1, индекс v2, диск v3. Какой номер версии сохранит обычный commit?",
+        "answer": "2",
+        "math": true,
+        "explanation": "Коммит фиксирует индекс."
+      },
+      {
+        "prompt": "Как подготовить часть изменений?",
+        "answer": "git add -p",
+        "options": [
+          "git log",
+          "git add -p"
+        ],
+        "explanation": "Можно выбрать фрагменты."
+      }
+    ]
+  },
+  "branches": {
+    "objectives": [
+      "Граф истории, merge, rebase и проверка результата.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "git-scm.com · git-merge",
+        "href": "https://git-scm.com/docs/git-merge"
+      },
+      {
+        "label": "git-scm.com · git-rebase",
+        "href": "https://git-scm.com/docs/git-rebase"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Что требует --ff-only?",
+        "answer": "Возможность быстрого продвижения",
+        "options": [
+          "Обязательный новый коммит",
+          "Возможность быстрого продвижения"
+        ],
+        "explanation": "При расхождении операция откажет."
+      },
+      {
+        "prompt": "Сколько родителей у обычного коммита слияния двух веток?",
+        "answer": "2",
+        "math": true,
+        "explanation": "По одному от каждой стороны."
+      },
+      {
+        "prompt": "Что меняет родителя перенесённого коммита?",
+        "answer": "rebase",
+        "options": [
+          "rebase",
+          "status"
+        ],
+        "explanation": "Изменение родителя меняет идентификатор."
+      }
+    ]
+  },
+  "remotes": {
+    "objectives": [
+      "Remote, fetch, tracking, pull, push и проверка изменений.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "git-scm.com · git-fetch",
+        "href": "https://git-scm.com/docs/git-fetch"
+      },
+      {
+        "label": "git-scm.com · git-push",
+        "href": "https://git-scm.com/docs/git-push"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Что делает fetch?",
+        "answer": "Получает изменения и обновляет ссылки",
+        "options": [
+          "Получает изменения и обновляет ссылки",
+          "Обязательно сливает с текущей веткой"
+        ],
+        "explanation": "Получение отделено от интеграции."
+      },
+      {
+        "prompt": "В A есть 1,2,3. В B есть 1,4. Сколько коммитов в A..B?",
+        "answer": "1",
+        "math": true,
+        "explanation": "Только 4."
+      },
+      {
+        "prompt": "Что подтверждает push?",
+        "answer": "Обновление удалённой ссылки при успехе",
+        "options": [
+          "Исправность сайта",
+          "Обновление удалённой ссылки при успехе"
+        ],
+        "explanation": "Развёртывание проверяют отдельно."
+      }
+    ]
+  },
+  "recovery": {
+    "objectives": [
+      "Restore, revert, reset, reflog, stash и bisect.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "git-scm.com · git-restore",
+        "href": "https://git-scm.com/docs/git-restore"
+      },
+      {
+        "label": "git-scm.com · git-revert",
+        "href": "https://git-scm.com/docs/git-revert"
+      },
+      {
+        "label": "git-scm.com · git-reflog",
+        "href": "https://git-scm.com/docs/git-reflog"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Как отменить опубликованное изменение отдельным коммитом?",
+        "answer": "git revert",
+        "options": [
+          "git fetch",
+          "git revert"
+        ],
+        "explanation": "Revert создаёт обратное изменение."
+      },
+      {
+        "prompt": "Сколько идеальных делений пополам нужно для 16 вариантов?",
+        "answer": "4",
+        "math": true,
+        "explanation": "2 в четвёртой степени равно 16."
+      },
+      {
+        "prompt": "Где искать прежний локальный HEAD?",
+        "answer": "git reflog",
+        "options": [
+          "git reflog",
+          "git remote -v"
+        ],
+        "explanation": "Журнал ссылок сохраняет недавние перемещения."
+      }
+    ]
+  },
+  "poetry": {
+    "objectives": [
+      "Выбор Python, окружение, путь импорта и запуск CLI.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "python-poetry.org · basic-usage",
+        "href": "https://python-poetry.org/docs/basic-usage/"
+      },
+      {
+        "label": "python-poetry.org · managing-environments",
+        "href": "https://python-poetry.org/docs/managing-environments/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Где посмотреть путь Python в Poetry?",
+        "answer": "poetry env info --executable",
+        "options": [
+          "poetry env info --executable",
+          "poetry show --tree"
+        ],
+        "explanation": "Дерево описывает зависимости."
+      },
+      {
+        "prompt": "Сколько минорных веток Python допускает >=3.14,<3.15 для стабильных выпусков?",
+        "answer": "1",
+        "math": true,
+        "explanation": "Только 3.14.x."
+      },
+      {
+        "prompt": "Как привязать pip к выбранному Python?",
+        "answer": "python -m pip",
+        "options": [
+          "git add",
+          "python -m pip"
+        ],
+        "explanation": "Модуль запускается этим интерпретатором."
+      }
+    ]
+  },
+  "poetry-dependencies": {
+    "objectives": [
+      "Ограничения версий, группы, extras, разрешение конфликтов и sync.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "python-poetry.org · managing-dependencies",
+        "href": "https://python-poetry.org/docs/managing-dependencies/"
+      },
+      {
+        "label": "python-poetry.org · cli",
+        "href": "https://python-poetry.org/docs/cli/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Что фиксирует версии приложения?",
+        "answer": "poetry.lock",
+        "options": [
+          "Только название проекта",
+          "poetry.lock"
+        ],
+        "explanation": "Lock хранит результат разрешения."
+      },
+      {
+        "prompt": "Сколько целых версий в пересечении [2,5) и [3,6)?",
+        "answer": "2",
+        "math": true,
+        "explanation": "3 и 4."
+      },
+      {
+        "prompt": "Что может убрать лишние пакеты среды?",
+        "answer": "poetry sync",
+        "options": [
+          "poetry sync",
+          "poetry show"
+        ],
+        "explanation": "Синхронизация приводит среду к выбранному набору."
+      }
+    ]
+  },
+  "packaging": {
+    "objectives": [
+      "pyproject.toml, src, wheel, sdist и точки входа.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "packaging.python.org · writing-pyproject-toml",
+        "href": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"
+      },
+      {
+        "label": "python-poetry.org · libraries",
+        "href": "https://python-poetry.org/docs/libraries/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Где задаётся CLI?",
+        "answer": "project.scripts",
+        "options": [
+          "project.scripts",
+          "project.authors"
+        ],
+        "explanation": "Команда указывает на функцию."
+      },
+      {
+        "prompt": "Сколько основных видов архивов создаёт обычная команда poetry build для примера?",
+        "answer": "2",
+        "math": true,
+        "explanation": "Wheel и sdist."
+      },
+      {
+        "prompt": "Где проверять установленный wheel?",
+        "answer": "Вне исходников",
+        "options": [
+          "Только внутри src",
+          "Вне исходников"
+        ],
+        "explanation": "Иначе импорт может взять файлы проекта."
+      }
+    ]
+  },
+  "ci": {
+    "objectives": [
+      "pytest, Ruff, GitHub Actions, артефакты и откат.",
+      "Воспроизвести рабочий сценарий и проверить результат"
+    ],
+    "sources": [
+      {
+        "label": "docs.github.com · python",
+        "href": "https://docs.github.com/en/actions/tutorials/build-and-test-code/python"
+      },
+      {
+        "label": "python-poetry.org · cli",
+        "href": "https://python-poetry.org/docs/cli/"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Что связывает задачи GitHub Actions?",
+        "answer": "needs",
+        "options": [
+          "name",
+          "needs"
+        ],
+        "explanation": "Зависимость задаёт порядок."
+      },
+      {
+        "prompt": "Из 5 обязательных проверок 4 прошли, одна пропущена. Сколько осталось подтвердить?",
+        "answer": "1",
+        "math": true,
+        "explanation": "Пропуск не равен успеху."
+      },
+      {
+        "prompt": "Что передавать на публикацию?",
+        "answer": "Проверенный артефакт",
+        "options": [
+          "Проверенный артефакт",
+          "Кеш зависимостей"
+        ],
+        "explanation": "Кеш ускоряет работу, но не фиксирует результат."
+      }
+    ]
+  }
+}

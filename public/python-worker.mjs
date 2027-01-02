@@ -16,6 +16,7 @@ self.onmessage = async ({ data }) => {
   const { code, tests, language, schema, sqlMode, sqlPreview, sqlVariants } = data;
   let output = '';
   let globals;
+  let figures = [];
   try {
     self.postMessage({ status: 'loading' });
     const py = await getRuntime();
@@ -39,10 +40,31 @@ self.onmessage = async ({ data }) => {
     } else {
       await py.loadPackagesFromImports(code + '\n' + (tests || ''));
       self.postMessage({ status: 'running' });
+      const plotting = !!py.loadedPackages.matplotlib;
+      if (plotting) await py.runPythonAsync(`
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+plt.close('all')
+`, { globals });
       await py.runPythonAsync(code, { globals });
       if (tests) await py.runPythonAsync(tests, { globals });
+      if (plotting) figures = JSON.parse(await py.runPythonAsync(`
+import io, base64, json
+import matplotlib.pyplot as _plt
+_figures = []
+try:
+    for _number in _plt.get_fignums()[:4]:
+        _buffer = io.BytesIO()
+        _figure = _plt.figure(_number)
+        _figure.savefig(_buffer, format='png', dpi=110, bbox_inches='tight')
+        _figures.append(base64.b64encode(_buffer.getvalue()).decode('ascii'))
+finally:
+    _plt.close('all')
+json.dumps(_figures)
+`, { globals }));
     }
-    self.postMessage({ status: 'done', ok: true, output: output + (tests ? '\nВсе проверки пройдены.' : '') });
+    self.postMessage({ status: 'done', ok: true, figures, output: output + (tests ? '\nВсе проверки пройдены.' : '') });
   } catch (error) {
     self.postMessage({ status: 'done', ok: false, output: output + String(error) });
   } finally {

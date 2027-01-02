@@ -9,6 +9,8 @@ const backendEnv = join('labs','backend','.venv',...(process.platform==='win32'?
 const backendPython = process.env.DEVPATH_BACKEND_PYTHON || (existsSync(backendEnv)?join(process.cwd(),backendEnv):python);
 const dlEnv = join('labs','dl','.venv',...(process.platform==='win32'?['Scripts','python.exe']:['bin','python']));
 const dlPython = process.env.DEVPATH_DL_PYTHON || (existsSync(dlEnv)?join(process.cwd(),dlEnv):python);
+const visualEnv=join('labs','visual','.venv',...(process.platform==='win32'?['Scripts','python.exe']:['bin','python']));
+const visualPython=process.env.DEVPATH_VISUAL_PYTHON || (existsSync(visualEnv)?join(process.cwd(),visualEnv):python);
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
 const directory = mkdtempSync(join(tmpdir(), 'devpath-native-'));
 const asyncRunner = `import ast, asyncio, sys
@@ -24,26 +26,28 @@ try {
   const { mlReference } = await server.ssrLoadModule('/src/content/ml/reference.ts');
   const { dlDetails } = await server.ssrLoadModule('/src/content/dl/index.ts');
   const { dlReference } = await server.ssrLoadModule('/src/content/dl/reference.ts');
+  const {finalDetails,finalReference}=await server.ssrLoadModule('/src/content/practice/index.ts');
   const examples = [], nativeExamples = [];
+  const visualExamples=finalReference.filter(card=>!card.displayOnly).map(card=>[card.name,card.example]);
   for (const card of [...mlReference,...dlReference]) {
     (card.native ? nativeExamples : examples).push([card.name,card.example]);
   }
-  for (const [id, lesson] of Object.entries({...mlDetails,...dlDetails})) {
+  for (const [id, lesson] of Object.entries({...mlDetails,...dlDetails,...finalDetails})) {
     for (const section of lesson.sections) {
       for (const match of section.markdown.matchAll(/^~~~python(-dl)?\r?\n([\s\S]*?)^~~~\s*$/gm)) {
-        (match[1] ? nativeExamples : examples).push([id + '/' + section.title, match[2]]);
+        (match[1] ? nativeExamples : finalDetails[id] ? visualExamples : examples).push([id + '/' + section.title, match[2]]);
       }
     }
   }
   // Share the library imports, but give each example its own namespace.
-  for (const [interpreter, samples] of [[python,examples],[dlPython,nativeExamples]]) {
+  for (const [interpreter, samples] of [[python,examples],[dlPython,nativeExamples],[visualPython,visualExamples]]) {
     const result = spawnSync(interpreter, ['-X', 'utf8', '-c', `import json, sys
 for name, code in json.load(sys.stdin):
     exec(compile(code, name, 'exec'), {'__name__': '__main__'})`],
-      { input: JSON.stringify(samples), encoding: 'utf8', timeout: 150000, env:{...process.env,KERAS_HOME:directory} });
+      { input: JSON.stringify(samples), encoding: 'utf8', timeout: 150000, env:{...process.env,KERAS_HOME:directory,MPLBACKEND:'Agg',MPLCONFIGDIR:directory} });
     if (result.status !== 0) throw Error(result.stderr || result.error?.message);
   }
-  console.log(`Примеры ML и DL: ${examples.length} общих, ${nativeExamples.length} для среды DL`);
+  console.log(`Примеры ML и DL: ${examples.length} общих, ${nativeExamples.length} для среды DL, ${visualExamples.length} для визуализации и инструментов`);
   const { sqlDatasetSchema, sqlDatasetVariants } = await server.ssrLoadModule('/src/content/sql/datasets.ts');
   const { createLocalTaskScript, validateLocalTaskReport } = await server.ssrLoadModule('/src/local-execution.ts');
   function runSql(task, code, options={encoding:'utf8',timeout:45000}) {
@@ -67,7 +71,8 @@ for name, code in json.load(sys.stdin):
     } else if (task.language === 'sql') {
       result = runSql(task,task.solution,options);
     } else {
-      result = spawnSync(python, ['-c', asyncRunner, task.solution, task.tests], options);
+      result = spawnSync(finalDetails[task.topic]?visualPython:python, ['-c', asyncRunner, task.solution, task.tests],
+        {...options,env:{...process.env,MPLBACKEND:'Agg',MPLCONFIGDIR:directory}});
     }
     if (result.status === 0) passed++;
     else {

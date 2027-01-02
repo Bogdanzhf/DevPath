@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { DashboardDemo, GitDemo } from './content/practice/demos';
 import { AttentionDemo, SamplingDemo } from './content/dl/experiments';
 
 export function LearningExperiment({ topic }: { topic: string }) {
+  if (topic === 'dashboards') return <DashboardDemo/>;
+  if (topic === 'git') return <GitDemo/>;
   if (topic === 'attention') return <AttentionDemo/>;
   if (topic === 'generation') return <SamplingDemo/>;
   if (topic === 'metrics' || topic === 'calibration') return <ThresholdExperiment/>;

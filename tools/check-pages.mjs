@@ -64,11 +64,14 @@ async function checkPages() {
       }else await response.arrayBuffer();
     }
     const assets=await readdir(resolve(root,'assets'));
-    const dlLock=assets.find(name=>/^poetry-[\w-]+\.lock$/.test(name));
-    if(!dlLock)throw Error('Missing DL Poetry lockfile');
-    const lockResponse=await get('assets/'+dlLock);
-    const original=await readFile(resolve(root,'../labs/dl/poetry.lock'));
-    if(!original.equals(Buffer.from(await lockResponse.arrayBuffer())))throw Error('DL Poetry lockfile mismatch');
+    const locks=[];
+    for(const name of assets.filter(name=>/^poetry-[\w-]+\.lock$/.test(name))) {
+      locks.push(Buffer.from(await (await get('assets/'+name)).arrayBuffer()));
+    }
+    for(const lab of ['dl','visual']){
+      const original=await readFile(resolve(root,'../labs/'+lab+'/poetry.lock'));
+      if(!locks.some(file=>original.equals(file)))throw Error('Poetry lockfile mismatch: '+lab);
+    }
     const worker=await (await get('python-worker.mjs')).text();
     if(!worker.includes('sql-runner.py'))throw Error('SQL worker resource reference missing');
     for (const name of ['pyodide.mjs','pyodide.asm.mjs','pyodide.asm.wasm','python_stdlib.zip']) {
@@ -76,7 +79,7 @@ async function checkPages() {
       await resource.arrayBuffer();
     }
     const lock=await (await get('pyodide/pyodide-lock.json')).json();
-    for (const name of ['numpy','pandas','scipy','statsmodels','polars','pyarrow','scikit-learn']) {
+    for (const name of ['numpy','pandas','scipy','statsmodels','polars','pyarrow','scikit-learn','matplotlib']) {
       if(lock.packages[name].file_name.startsWith('https://'))throw Error(`Package ${name} is missing from static distribution`);
     }
     for (const pkg of Object.values(lock.packages)) {

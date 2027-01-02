@@ -35,3 +35,10 @@
 .token-bars>div{display:grid;grid-template-columns:5em 1fr 10.5em;gap:12px;align-items:center;font-size:.9rem;margin:10px 0;font-variant-numeric:tabular-nums}
 .token-bars meter{width:100%;height:22px;accent-color:var(--accent)}
 @media(max-width:620px){.token-bars>div{grid-template-columns:1fr 2fr}.token-bars meter{grid-column:1/-1;grid-row:2}}
+
+.plot-output{margin:12px 0;padding:12px;background:var(--surface);text-align:center}
+.plot-output img{max-width:100%;height:auto}
+.plot-output a,.backend-environment a{color:var(--accent);text-decoration:underline}
+.week-plot{display:flex;align-items:end;gap:8px;overflow-x:auto;border-bottom:1px solid var(--accent);padding:16px 0}
+.week-plot>div{flex:1;min-width:52px;display:grid;justify-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.week-plot i{background:var(--accent);width:64%;max-width:82px;border-radius:6px 6px 0 0}

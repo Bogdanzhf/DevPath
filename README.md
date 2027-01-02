@@ -1,8 +1,8 @@
-# DevPath
+# DevPath 1.0
 
 Русскоязычная платформа персонального обучения Python, Backend, Data Science и ML. Автор — [Bogdanzhf](https://github.com/Bogdanzhf). Доступны учебная карта, приоритетный маршрут Avito DS Bootcamp, уроки, практика Python и SQL, пробное интервью, справочник и локальное сохранение прогресса.
 
-Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). Подробно наполнены десять из двенадцати глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md), [Математика](docs/math.md), [Статистика и аналитика](src/content/stats/), [Data Science](src/content/data/), [Machine Learning](src/content/ml/) и [Deep Learning и NLP](src/content/dl/).
+Согласованные цели и дальнейший охват зафиксированы в [плане продукта](docs/product-plan.md). В программе 12 глав — [Python Core](docs/python-core.md), [Advanced Python](docs/advanced-python.md), [Алгоритмы и структуры данных](docs/algorithms.md), [Backend-разработка](docs/backend.md), [SQL](docs/sql.md), [Математика](docs/math.md), [Статистика и аналитика](src/content/stats/), [Data Science](src/content/data/), [Machine Learning](src/content/ml/), [Deep Learning и NLP](src/content/dl/), [Визуализация](src/content/practice/plots.md) и [Инструменты](src/content/practice/git.md).
 
 ## Запуск
 
@@ -24,9 +24,11 @@ npm run preview
 
 Проверка эталонных решений всех упражнений: `npm run test:exercises`. Для базовых задач требуется локальный CPython 3.14+ с NumPy, pandas, SciPy, statsmodels, Polars, PyArrow и scikit-learn 1.8.0, путь можно задать переменной `DEVPATH_TEST_PYTHON`. Для практики Backend установи окружение из `labs/backend` командой `poetry install`. Проверка использует его `.venv` при наличии или интерпретатор из `DEVPATH_BACKEND_PYTHON`.
 
+Для проверки визуализации установи окружение командой `poetry -C labs/visual install`. Если оно создаётся вне проекта, передай путь к Python через `DEVPATH_VISUAL_PYTHON`. Локальный дашборд запускается из корня репозитория командой `poetry -C labs/visual run streamlit run dashboard.py`.
+
 Для полной проверки установи также [среду нейросетей](labs/dl/) командой `poetry -C labs/dl install`. Если Poetry хранит окружение вне проекта, передай путь к его Python через `DEVPATH_DL_PYTHON`. Его можно узнать командой `poetry -C labs/dl env info --executable`. При стандартной установке внутри проекта проверка сама найдёт `labs/dl/.venv`. Команда `npm run test:exercises` проверяет и исполняемые примеры из уроков и справочников ML и DL.
 
-Прогресс сохраняется в localStorage текущего браузера. Для подробных уроков учитываются прочитанные разделы, для справочника — явно отмеченные изученные карточки. Раздел «Мой прогресс» поддерживает экспорт/импорт JSON, включая сохранения первой версии. Python запускается в Web Worker через закреплённый Pyodide 314.0.8. Ядро, NumPy, pandas, SciPy, statsmodels, Polars, PyArrow, scikit-learn и их зависимости автоматически подготавливаются перед локальным запуском и сборкой сайта. Дополнительные пакеты доступны через CDN. SQL-задачи выполняются на отдельной учебной SQLite. Задания с потоками, процессами, FastAPI, SQLAlchemy и gRPC выполняются в локальном CPython: DevPath формирует Python-файл с проверками и импортирует JSON-отчёт после запуска. Для Backend и лабораторных на PyTorch и Keras интерфейс выдаёт отдельные наборы файлов Poetry.
+Прогресс сохраняется в localStorage текущего браузера. Для подробных уроков учитываются прочитанные разделы, для справочника — явно отмеченные изученные карточки. Раздел «Мой прогресс» поддерживает экспорт/импорт JSON, включая сохранения первой версии. Python запускается в Web Worker через закреплённый Pyodide 314.0.8. Ядро, NumPy, pandas, SciPy, statsmodels, Polars, PyArrow, scikit-learn, Matplotlib и их зависимости автоматически подготавливаются перед локальным запуском и сборкой сайта. Дополнительные пакеты доступны через CDN. SQL-задачи выполняются на отдельной учебной SQLite. Задания с потоками, процессами, FastAPI, SQLAlchemy и gRPC выполняются в локальном CPython: DevPath формирует Python-файл с проверками и импортирует JSON-отчёт после запуска. Для Backend и лабораторных на PyTorch и Keras интерфейс выдаёт отдельные наборы файлов Poetry.
 
 ## GitHub Pages
 
@@ -54,4 +56,4 @@ Workflow `.github/workflows/pages.yml` проверяет тесты, собир
 - `tools/` — воспроизводимый импорт конспектов, генерация индексов API из зафиксированных Python-окружений и локализация описаний.
 - `src/progress.ts` — версия формата сохранения и проверка импорта.
 
-Темы в карте с отметкой «В программе» обозначают согласованный будущий охват. «Доступно» означает, что есть начальный урок и проверка понимания. «Подробно» обозначает расширенные темы с самостоятельными разделами, практикой и источниками. Наполнение продолжается последовательно по главам.
+[Открыть DevPath](https://bogdanzhf.github.io/DevPath/) · [Маршрут подготовки](https://bogdanzhf.github.io/DevPath/#roadmaps/bootcamp) · [Дашборд](https://bogdanzhf.github.io/DevPath/#lesson/dashboards)

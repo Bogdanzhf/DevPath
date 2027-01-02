@@ -4,6 +4,7 @@ import { advancedExercises } from './content/advanced-python/exercises';
 import { algorithmExercises } from './content/algorithms/exercises';
 import { backendExercises } from './content/backend/exercises';
 import { sqlExercises } from './content/sql/exercises';
+import { finalExercises } from './content/practice/exercises';
 import { dlExercises } from './content/dl/exercises';
 import { mlExercises } from './content/ml/exercises';
 import { dataExercises } from './content/data/exercises';
@@ -40,5 +41,6 @@ export const exercises: Exercise[] = [
   ...dataExercises,
   ...mlExercises,
   ...dlExercises,
+  ...finalExercises,
   ...reviewExercises,
 ];
